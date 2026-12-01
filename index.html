@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0e17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Shout-out-to-Score</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0e17; --card:#141a29; --card2:#1b2236; --line:#262e45; --fg:#f4f6fb; --mut:#8c94aa; --acc:#6ff0c0; --acc2:#7b8cff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; color:var(--fg); font-family:Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(900px 500px at 15% -10%,#1d2547 0,transparent 60%),radial-gradient(700px 500px at 110% 110%,#1a3a3a 0,transparent 55%),var(--bg);
+    background-attachment:fixed; overflow:hidden; }
+  button, input, select { font:inherit; color:inherit; }
+  .view { display:none; height:100dvh; }
+  .view.on { display:flex; }
+
+  /* ---------- Setup ---------- */
+  #setup { overflow:auto; }
+  .wrap { width:100%; max-width:640px; margin:0 auto; padding:20px 16px 40px; }
+  .hero { display:flex; gap:14px; align-items:center; margin:8px 0 18px; }
+  .logo { width:56px; height:56px; border-radius:18px; display:grid; place-items:center; font-size:28px;
+    background:linear-gradient(135deg,var(--acc),var(--acc2)); box-shadow:0 8px 30px rgba(111,240,192,.25); }
+  h1 { margin:0; font-size:26px; font-weight:900; letter-spacing:-.02em; }
+  .hero p { margin:2px 0 0; color:var(--mut); }
+  .card { background:linear-gradient(180deg,var(--card),#111624); border:1px solid var(--line); border-radius:22px; padding:16px; margin:12px 0; }
+  .card h2 { margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.12em; color:var(--mut); font-weight:600; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid var(--line); background:var(--card2); border-radius:999px; padding:9px 14px; cursor:pointer; font-weight:600; }
+  .chip.on { background:linear-gradient(135deg,var(--acc),var(--acc2)); color:#0b0e17; border-color:transparent; }
+  .chip .x { margin-left:8px; opacity:.6; }
+  .team-row { display:flex; gap:10px; align-items:center; margin-bottom:8px; }
+  .logo-slot { position:relative; flex:none; }
+  .logo-btn { width:38px; height:38px; border-radius:12px; border:1px dashed var(--line); background:var(--card2); cursor:pointer; padding:0; overflow:hidden; display:grid; place-items:center; }
+  .logo-btn img { width:100%; height:100%; object-fit:contain; }
+  .logo-rm { position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; border:0; background:#ff5470; color:#fff; font-size:10px; cursor:pointer; padding:0; line-height:18px; }
+  .tlogo { width:calc(var(--fs) * .42); height:calc(var(--fs) * .42); max-width:40%; object-fit:contain; margin-bottom:4px;
+    filter:drop-shadow(0 4px 12px rgba(0,0,0,.3)); }
+  .dot { width:38px; height:38px; border-radius:12px; border:2px solid rgba(255,255,255,.25); cursor:pointer; flex:none; }
+  .team-row input { flex:1; min-width:0; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:17px; font-weight:600; }
+  .icon-btn { width:38px; height:38px; border-radius:12px; border:1px solid var(--line); background:var(--card2); cursor:pointer; flex:none; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .row:first-of-type { border-top:0; }
+  .row select { background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:8px 10px; }
+  .stepper { display:flex; align-items:center; gap:6px; }
+  .stepper button { width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background:var(--card2); cursor:pointer; font-size:18px; }
+  .stepper input { width:64px; text-align:center; background:transparent; border:0; font-size:20px; font-weight:800; }
+  .switch { appearance:none; width:50px; height:30px; border-radius:30px; background:#2a3149; position:relative; cursor:pointer; flex:none; transition:.2s; }
+  .switch::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:.2s; }
+  .switch:checked { background:var(--acc); } .switch:checked::after { left:23px; }
+  .seg { display:flex; background:var(--card2); border-radius:14px; padding:4px; margin-bottom:6px; }
+  .seg button { flex:1; border:0; background:transparent; padding:10px; border-radius:11px; cursor:pointer; font-weight:600; color:var(--mut); }
+  .seg button.on { background:#fff; color:#0b0e17; }
+  .btn { border:1px solid var(--line); background:var(--card2); border-radius:16px; padding:14px 18px; font-weight:700; cursor:pointer; font-size:16px; }
+  .btn.primary { background:linear-gradient(135deg,var(--acc),var(--acc2)); color:#0b0e17; border:0; box-shadow:0 10px 30px rgba(111,240,192,.2); }
+  .btn.ghost { background:transparent; border-style:dashed; width:100%; margin-top:4px; }
+  .btn.wide { width:100%; margin-top:10px; font-size:18px; }
+  .hint { color:var(--mut); font-size:14px; margin:8px 0 0; }
+  .cmds { margin-top:8px; font-size:15px; }
+  .cmds div { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-top:1px dashed var(--line); }
+  .cmds code { background:var(--card2); padding:2px 8px; border-radius:8px; font-family:inherit; font-weight:700; color:var(--acc); }
+
+  /* ---------- Spiel ---------- */
+  #game { flex-direction:column; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:max(10px,env(safe-area-inset-top)) 14px 4px; }
+  .brand { font-weight:900; font-size:14px; letter-spacing:-.01em; opacity:.8; flex:1; }
+  .clock { font-size:clamp(26px,6vmin,46px); font-weight:800; font-variant-numeric:tabular-nums; padding:2px 16px; border-radius:16px;
+    background:rgba(255,255,255,.06); border:1px solid var(--line); }
+  .clock.warn { color:#ff5470; border-color:#ff5470; animation:puls 1s infinite; }
+  .meta { flex:1; text-align:right; font-size:13px; color:var(--mut); }
+  @media (max-width:480px) { .brand { font-size:0; } .brand::first-letter { font-size:22px; } }
+  .sub { text-align:center; font-size:13px; color:var(--mut); min-height:18px; padding:0 12px; }
+  .tiles { flex:1; display:grid; gap:10px; padding:8px 10px; min-height:0; }
+  .tile { --c:#ff3b5c; position:relative; border-radius:28px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 55%,#05060a));
+    box-shadow:0 14px 40px color-mix(in srgb,var(--c) 35%,transparent), inset 0 1px 0 rgba(255,255,255,.25);
+    cursor:pointer; user-select:none; overflow:hidden; min-height:0; transition:transform .12s, filter .15s; }
+  .tile:active { transform:scale(.985); }
+  .tile.flash { filter:brightness(1.45); }
+  .tile.minus { filter:brightness(.55); }
+  .tile.lead::before { content:""; position:absolute; inset:0; border-radius:28px; border:3px solid rgba(255,255,255,.55); }
+  .tname { font-size:calc(var(--fs) * .16); font-weight:800; letter-spacing:.04em; text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,.25);
+    max-width:90%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tscore { font-size:var(--fs); font-weight:900; line-height:.95; font-variant-numeric:tabular-nums; text-shadow:0 6px 30px rgba(0,0,0,.25); }
+  .tsets { display:flex; gap:6px; margin-top:4px; }
+  .tsets i { width:calc(var(--fs) * .09); height:calc(var(--fs) * .09); min-width:10px; min-height:10px; border-radius:50%; border:2px solid rgba(255,255,255,.8); }
+  .tsets i.won { background:#fff; }
+  .tbadge { position:absolute; top:12px; padding:5px 14px; border-radius:999px; font-weight:800; font-size:clamp(13px,2.6vmin,20px);
+    background:#ffd84d; color:#111; display:none; animation:puls 1s infinite; }
+  .tbadge.show { display:block; }
+  @keyframes puls { 50% { transform:scale(1.08); } }
+  .dock { display:flex; justify-content:center; align-items:center; gap:14px; padding:6px 12px max(12px,env(safe-area-inset-bottom)); }
+  .dbtn { width:54px; height:54px; border-radius:18px; border:1px solid var(--line); background:rgba(255,255,255,.07); display:grid; place-items:center; cursor:pointer; backdrop-filter:blur(10px); }
+  .dbtn svg { width:24px; height:24px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .mic { width:76px; height:76px; border-radius:50%; border:0; cursor:pointer; position:relative; display:grid; place-items:center;
+    background:conic-gradient(var(--acc) calc(var(--cd,0) * 1turn), #2a3149 0); }
+  .mic::before { content:""; position:absolute; inset:5px; border-radius:50%; background:#1b2236; }
+  .mic svg { position:relative; width:30px; height:30px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; }
+  .mic.on::before { background:linear-gradient(135deg,var(--acc),var(--acc2)); }
+  .mic.on svg { stroke:#0b0e17; }
+  .mic.on::after { content:""; position:absolute; inset:-6px; border-radius:50%; border:2px solid var(--acc); animation:ring 1.6s infinite; }
+  @keyframes ring { from { transform:scale(.9); opacity:.9; } to { transform:scale(1.25); opacity:0; } }
+  .toast { position:fixed; left:50%; top:42%; transform:translate(-50%,-50%) scale(.9); background:rgba(11,14,23,.88); border:1px solid var(--line);
+    padding:14px 26px; border-radius:20px; font-size:clamp(20px,5vmin,40px); font-weight:900; opacity:0; pointer-events:none; transition:.2s; z-index:5; text-align:center; }
+  .toast.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  .overlay { position:fixed; inset:0; background:rgba(5,7,12,.8); backdrop-filter:blur(8px); display:none; place-items:center; z-index:8; padding:16px; }
+  .overlay.show { display:grid; }
+  .wincard { width:100%; max-width:440px; background:linear-gradient(180deg,var(--card),#0f1320); border:1px solid var(--line); border-radius:28px; padding:26px 20px; text-align:center; }
+  .trophy { font-size:64px; animation:puls 1.2s infinite; }
+  .wintitle { font-size:32px; font-weight:900; margin:6px 0; }
+  .winline { color:var(--mut); margin:4px 0; }
+  .winscore { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:14px 0; }
+  .winscore span { padding:8px 14px; border-radius:14px; font-weight:800; font-size:20px; }
+
+  /* ---------- Turnier ---------- */
+  #tour { overflow:auto; }
+  table { width:100%; border-collapse:collapse; font-size:16px; }
+  th { color:var(--mut); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.08em; text-align:right; padding:6px 4px; }
+  td { padding:10px 4px; border-top:1px solid var(--line); text-align:right; font-variant-numeric:tabular-nums; }
+  th:nth-child(2), td:nth-child(2) { text-align:left; }
+  td .sw { display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:8px; vertical-align:middle; }
+  .match { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  .match .res { font-weight:800; font-variant-numeric:tabular-nums; }
+  .match .btn { padding:8px 14px; font-size:14px; }
+  /* ---------- Aufschlag, Verlauf, Anzeige ---------- */
+  .tserve { position:absolute; top:12px; left:12px; display:flex; align-items:center; gap:8px; padding:5px 14px 5px 8px; border-radius:999px;
+    background:rgba(0,0,0,.28); font-weight:800; font-size:clamp(12px,2.4vmin,18px); }
+  .tserve::before { content:""; width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff,#ffd9a0); box-shadow:0 0 12px #fff; }
+  .chipbtn { border:1px solid var(--line); background:rgba(255,255,255,.07); border-radius:999px; padding:6px 14px; cursor:pointer; font-weight:700; font-size:14px; }
+  .hdrbtn { border:1px solid var(--line); background:rgba(255,255,255,.06); border-radius:12px; padding:6px 10px; cursor:pointer; margin-left:8px; }
+  .chart { width:100%; height:auto; display:block; margin:10px 0; background:rgba(255,255,255,.03); border-radius:14px; }
+  .hist { border-top:1px solid var(--line); padding:12px 0; cursor:pointer; }
+  .hist .top2 { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .hist .when { color:var(--mut); font-size:13px; }
+  .hist .det { display:none; padding-top:8px; color:var(--mut); font-size:14px; }
+  .hist.open .det { display:block; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-weight:800; color:#fff; margin-right:4px; }
+  body.display .dock, body.display #serveRow, body.display .hdrbtn, body.display .wincard .btn { display:none !important; }
+  body.display .tile { cursor:default; }
+  .textra { font-weight:700; font-size:clamp(13px, calc(var(--fs) * .11), 26px); opacity:.92; text-align:center; max-width:92%; }
+  .tplus { position:absolute; bottom:12px; right:12px; display:flex; gap:8px; }
+  .tplus button { border:0; border-radius:14px; padding:10px 14px; font-weight:900; font-size:18px; background:rgba(0,0,0,.3); color:#fff; cursor:pointer; }
+  .wait { margin:auto; text-align:center; color:var(--mut); font-size:22px; }
+  .champ { text-align:center; font-size:22px; font-weight:900; padding:14px; border-radius:18px; background:linear-gradient(135deg,var(--acc),var(--acc2)); color:#0b0e17; }
+</style>
+</head>
+<body>
+
+<!-- ================= SETUP ================= -->
+<section id="setup" class="view">
+  <div class="wrap">
+    <header class="hero">
+      <div class="logo">📣</div>
+      <div><h1>Shout-out-to-Score</h1><p data-t="tagline"></p></div>
+    </header>
+    <button id="resumeBtn" class="btn primary wide" hidden data-t="resume"></button>
+    <button id="resumeTour" class="btn wide" hidden data-t="openTour"></button>
+
+    <div class="card"><h2 data-t="presets"></h2><div class="chips" id="presetChips"></div></div>
+
+    <div class="card">
+      <h2 data-t="teams"></h2>
+      <div id="teamList"></div>
+      <button class="btn ghost" id="addTeam" data-t="addTeam"></button>
+      <p class="hint" data-t="teamHint"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-t="rules"></h2>
+      <div class="row"><span data-t="modeLabel"></span>
+        <select id="inMode"><option value="punkte" data-t="modePoints"></option><option value="tennis" data-t="modeTennis"></option>
+          <option value="perioden" data-t="modePeriods"></option><option value="darts" data-t="modeDarts"></option><option value="zeit" data-t="modeTime"></option></select></div>
+      <div class="row" id="rowPerioden"><span data-t="periods"></span>
+        <select id="inPerioden"><option value="2" data-t="halves"></option><option value="3" data-t="thirds"></option><option value="4" data-t="quarters"></option></select></div>
+      <div class="row" id="rowPerMin"><span data-t="periodMin"></span>
+        <div class="stepper"><button data-step="periodeMin:-1">−</button><input id="inPerMin" type="number" min="1" max="90"><button data-step="periodeMin:1">+</button></div></div>
+      <div class="row" id="rowUhr"><span data-t="clockDir"></span>
+        <select id="inUhr"><option value="auf" data-t="clockUp"></option><option value="ab" data-t="clockDown"></option></select></div>
+      <label class="row" id="rowWerte"><span data-t="values123"></span><input type="checkbox" id="inWerte" class="switch"></label>
+      <div class="row" id="rowVerl"><span data-t="onTie"></span>
+        <select id="inVerl"><option value="0" data-t="drawOk"></option><option value="5" data-t="ot5"></option><option value="10" data-t="ot10"></option></select></div>
+      <label class="row" id="rowGolden"><span data-t="goldenPoint"></span><input type="checkbox" id="inGolden" class="switch"></label>
+      <div class="row" id="rowDartStart"><span data-t="dartStart"></span>
+        <select id="inDartStart"><option>301</option><option>501</option><option>701</option></select></div>
+      <label class="row" id="rowDouble"><span data-t="doubleOut"></span><input type="checkbox" id="inDouble" class="switch"></label>
+      <div class="row" id="rowZiel"><span data-t="target"></span>
+        <div class="stepper"><button data-step="ziel:-1">−</button><input id="inZiel" type="number" min="1" max="999"><button data-step="ziel:1">+</button></div></div>
+      <label class="row" id="rowZwei"><span data-t="twoLead"></span><input type="checkbox" id="inZwei" class="switch"></label>
+      <div class="row" id="rowSaetze"><span id="setsLabel" data-t="sets"></span>
+        <select id="inSaetze"><option value="1">1</option><option value="3">Best of 3</option><option value="5">Best of 5</option><option value="7">Best of 7</option></select></div>
+      <div class="row" id="rowServe"><span data-t="serveRule"></span>
+        <select id="inServe"><option value="zwei" data-t="serveTwo"></option><option value="rally" data-t="serveRally"></option><option value="aus" data-t="serveOff"></option></select></div>
+      <div class="row" id="rowZeit"><span data-t="minutes"></span>
+        <div class="stepper"><button data-step="minuten:-1">−</button><input id="inMin" type="number" min="1" max="180"><button data-step="minuten:1">+</button></div></div>
+      <button class="btn ghost" id="savePreset" data-t="savePreset"></button>
+    </div>
+
+    <div class="card">
+      <h2 data-t="options"></h2>
+      <div class="row"><span data-t="language"></span><select id="inLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
+      <label class="row"><span data-t="sounds"></span><input type="checkbox" id="inSound" class="switch"></label>
+      <label class="row"><span data-t="voice"></span><input type="checkbox" id="inVoice" class="switch"></label>
+      <div class="cmds" id="cmdHelp"></div>
+    </div>
+
+    <button class="btn primary wide" id="startGame" data-t="startGame"></button>
+    <div class="card">
+      <h2 data-t="tour"></h2>
+      <div class="row"><span data-t="tourFormat"></span>
+        <select id="inTourFormat"><option value="rr" data-t="fmt_rr"></option><option value="rrko" data-t="fmt_rrko"></option><option value="ko" data-t="fmt_ko"></option></select></div>
+      <p class="hint" id="tourFormatHint"></p>
+      <button class="btn wide" id="startTour" data-t="startTour"></button>
+    </div>
+    <button class="btn wide" id="openStats" data-t="statsBtn"></button>
+    <button class="btn wide" id="openDisplay" data-t="displayBtn"></button>
+    <button class="btn wide" id="installBtn" hidden data-t="installBtn"></button>
+    <p class="hint" data-t="displayHint"></p>
+  </div>
+</section>
+
+<!-- ================= VERLAUF ================= -->
+<section id="stats" class="view">
+  <div class="wrap">
+    <header class="hero"><div class="logo">📊</div><div><h1 data-t="statsTitle"></h1><p data-t="statsSub"></p></div></header>
+    <div class="card"><h2 data-t="teamStats"></h2><table id="teamStats"></table></div>
+    <div class="card"><h2 data-t="lastGames"></h2><div id="histList"></div></div>
+    <button class="btn wide" id="statsBack" data-t="backSetup"></button>
+    <button class="btn wide" id="statsClear" data-t="clearStats"></button>
+  </div>
+</section>
+
+<!-- ================= SPIEL ================= -->
+<section id="game" class="view">
+  <header class="top">
+    <div class="brand">📣 Shout-out-to-Score</div>
+    <div class="clock" id="clock">00:00</div>
+    <div class="meta"><span id="meta"></span><button class="hdrbtn" id="displayBtn" title="Zweiter Bildschirm">🖥</button></div>
+  </header>
+  <div class="sub" id="sub"></div>
+  <div class="sub" id="serveRow"><button class="chipbtn" id="serveSwap"></button></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="sub" id="heard"></div>
+  <nav class="dock">
+    <button class="dbtn" id="menuBtn" title="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="dbtn" id="undoBtn" title="Correct Back"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button class="mic" id="micBtn" title="Mikrofon"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="dbtn" id="pauseBtn" title="Pause"><svg viewBox="0 0 24 24" id="pauseIcon"><path d="M9 5v14M15 5v14"/></svg></button>
+    <button class="dbtn" id="sideBtn" title="Seitenwechsel"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
+  </nav>
+  <div class="toast" id="toast"></div>
+  <div class="overlay" id="winOverlay">
+    <div class="wincard">
+      <div class="trophy" id="winIcon">🏆</div>
+      <div class="wintitle" id="winTitle"></div>
+      <div class="winscore" id="winScore"></div>
+      <div class="winline" id="winSets"></div>
+      <div class="winline" id="winTime"></div>
+      <div class="winline" id="winStreak"></div>
+      <div id="winChart"></div>
+      <button class="btn primary wide" id="winShare" data-t="share"></button>
+      <button class="btn primary wide" id="winTour" data-t="toTour"></button>
+      <button class="btn primary wide" id="winAgain" data-t="again"></button>
+      <button class="btn wide" id="winSetup" data-t="toSetup"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TURNIER ================= -->
+<section id="tour" class="view">
+  <div class="wrap">
+    <header class="hero"><div class="logo">🏆</div><div><h1 data-t="tour"></h1><p id="tourRules"></p></div></header>
+    <div id="champ"></div>
+    <div class="card"><h2 data-t="standings"></h2><table id="standings"></table></div>
+    <div class="card"><h2 data-t="matches"></h2><div id="matchList"></div></div>
+    <button class="btn wide" id="tourBack" data-t="backSetup"></button>
+    <button class="btn wide" id="tourEnd" data-t="endTour"></button>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)];
+const PALETTE = ['#ff3b5c','#2f7bff','#17c47f','#ffb020','#9b5cff','#ff7a2f','#14c8e6','#ff5fc8'];
+const LS = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem('sots-' + k)); return v ?? d; } catch { return d; } },
+  ok:true,   // false, wenn der Gerätespeicher voll war
+  set(k, v) { try { localStorage.setItem('sots-' + k, JSON.stringify(v)); LS.ok = true; } catch { LS.ok = false; } },
+};
+
+// ================= Texte =================
+const I18N = {
+  de: {
+    speech:'de-DE', tagline:'Freihändig zählen – einfach reinrufen.', resume:'▶ Laufendes Spiel fortsetzen', openTour:'🏆 Laufendes Turnier öffnen',
+    presets:'Spielmodus', teams:'Teams', addTeam:'+ Team hinzufügen',
+    teamHint:'Sprachbefehl: „Punkt“ (oder „Point“) + Teamname. Kurze, unterschiedlich klingende Namen funktionieren am besten.',
+    rules:'Regeln', modePoints:'Zielpunkte', modeTime:'Auf Zeit (Arcade)', target:'Punkte zum Sieg', twoLead:'2 Punkte Vorsprung nötig',
+    sets:'Sätze', minutes:'Spielzeit (Minuten)', savePreset:'☆ Als eigenen Modus speichern', options:'Optionen', language:'Sprache',
+    sounds:'Signaltöne', voice:'Sprachansagen', startGame:'Spiel starten', startTour:'🏆 Turnier starten',
+    presetName:'Name für den eigenen Modus:', delPreset:n => `Eigenen Modus „${n}“ entfernen?`,
+    defaultTeams:['Rot','Blau','Grün','Gelb','Lila','Orange','Türkis','Pink'],
+    set:n => `Satz ${n}`, firstTo:n => n > 1 ? `${n} Gewinnsätze` : '1 Satz', upTo:(z, two) => `bis ${z}${two ? ' · +2' : ''}`,
+    timeMode:m => `Zeitspiel · ${m} min`, setTime:d => `Satzzeit ${d}`,
+    setBall:'Satzball', matchBall:'Matchball', sides:'Seitenwechsel', paused:'Pausiert',
+    setWon:(n, s) => `Satz für ${n} · ${s}`, wins:n => `${n} gewinnt!`, draw:'Unentschieden!', timeUp:'Zeit abgelaufen!',
+    duration:d => `Spieldauer ${d}`, setsLine:s => `Sätze: ${s}`,
+    again:'↻ Revanche', toSetup:'Zum Menü', toTour:'Ergebnis ins Turnier übernehmen',
+    heard:x => `Gehört: „${x}“`, cooldown:x => `Cooldown – ignoriert: „${x}“`, unknown:x => `Kein Befehl: „${x}“`,
+    noSR:'Dieser Browser kann keine Spracherkennung. Bitte Chrome, Edge oder Safari nutzen.', noMic:'Mikrofon nicht erlaubt – bitte im Browser freigeben.',
+    corrected:'↶ Correct Back', nothing:'Nichts zu korrigieren', confirmLeave:'Zum Menü? Das Spiel bleibt gespeichert.',
+    tour:'Turnier', standings:'Tabelle', matches:'Spiele', play:'Spielen', cols:['#','Team','Sp','S','U','N','+/−','Pkt'],
+    tourNeed:'Für ein Turnier mindestens 3 Teams anlegen.', champ:w => `🏆 Turniersieger: ${w}`, endTour:'Turnier beenden',
+    confirmEndTour:'Turnier wirklich beenden? Die Ergebnisse werden gelöscht.', backSetup:'← Zum Menü', vs:'gegen', draws:'unentschieden',
+    cmds:[['Punkt <Teamname> / Punkt für Team <Teamname>','+1 Punkt'],['Tor <Teamname>','+1 (Fußball, Handball, Eishockey)'],
+      ['Zwei Punkte <Teamname> / Drei Punkte <Teamname>','+2 / +3 (Basketball)'],['Punktabzug für Team <Teamname>','−1 Punkt'],
+      ['Triple 20, Bull, 5','Darts: bis zu 3 Würfe ansagen'],['Seitenwechsel','Seiten tauschen'],
+      ['Korrektur','letzten Punkt zurücknehmen'],['Stand','Spielstand ansagen'],['Neues Spiel','alles auf 0']],
+    newGame:'Neues Spiel', setsWord:'Sätze', remaining:'Restzeit', minShort:'Minuten',
+    to:'zu', sayWin:n => `${n} gewinnt!`, sayDraw:'Unentschieden', saySet:n => `Satz für ${n}. Seitenwechsel.`,
+    builtin:{ tt:'🏓 Tischtennis', badminton:'🏸 Badminton', squash:'🟢 Squash', volley:'🏐 Volleyball', tennis:'🎾 Tennis', padel:'🎾 Padel',
+      fussball:'⚽ Fußball', basketball:'🏀 Basketball', handball:'🤾 Handball', eishockey:'🏒 Eishockey', darts501:'🎯 Darts 501', darts301:'🎯 Darts 301', zeit:'⏱ Zeit-Arcade' },
+    serveRule:'Aufschlag-Wechsel', serveTwo:'alle 2 Punkte (Tischtennis)', serveRally:'Gewinner des Ballwechsels', serveOff:'keine Anzeige',
+    serve:'Aufschlag', serveSwap:n => `🏓 Aufschlag: ${n} – tippen zum Tauschen`, serveChange:n => `Aufschlag ${n}`,
+    statsBtn:'📊 Verlauf & Statistik', displayBtn:'🖥 Zweiten Bildschirm öffnen', installBtn:'📲 Als App installieren',
+    displayHint:'Zweiter Bildschirm: öffnet ein reines Anzeige-Fenster, z. B. für Beamer, Fernseher (HDMI) oder per „Tab streamen“ auf einen Chromecast.',
+    statsTitle:'Verlauf', statsSub:'Die letzten Spiele auf diesem Gerät', teamStats:'Teams', lastGames:'Letzte Spiele',
+    statCols:['Team','Spiele','Siege','Quote','Beste Serie'], clearStats:'Verlauf löschen', confirmClear:'Den ganzen Verlauf löschen? Das kann nicht rückgängig gemacht werden.',
+    noGames:'Noch keine Spiele beendet.', streak:(n, k) => `Längste Serie: ${n} mit ${k} Punkten in Folge`, waiting:'Warte auf ein Spiel …<br>Starte das Spiel auf dem Hauptgerät.',
+    modeLabel:'Spielart', modeTennis:'Tennis-Zählweise (15-30-40)', modePeriods:'Spielzeit (Halbzeiten, Viertel …)', modeDarts:'Darts (301/501)',
+    periods:'Spielabschnitte', halves:'2 Halbzeiten', thirds:'3 Drittel', quarters:'4 Viertel', periodMin:'Minuten pro Abschnitt',
+    clockDir:'Uhr', clockUp:'läuft hoch (Fußball)', clockDown:'läuft runter (Basketball)', values123:'Körbe zählen 1, 2 oder 3 Punkte',
+    onTie:'Bei Gleichstand am Ende', drawOk:'Unentschieden', ot5:'5 min Verlängerung', ot10:'10 min Verlängerung',
+    goldenPoint:'Golden Point bei 40:40 (Padel)', dartStart:'Startpunkte', doubleOut:'Double-Out (mit Doppel beenden)', legs:'Legs',
+    breakHint:'Pause – ▶ startet den nächsten Abschnitt', periodName:(p, n) => n === 2 ? `${p}. Halbzeit` : n === 3 ? `${p}. Drittel` : n === 4 ? `${p}. Viertel` : `Abschnitt ${p}`,
+    overtime:'Verlängerung', periodEnd:n => `Ende ${n}`, tie:'Gleichstand', gameTo:n => `Spiel ${n}`, games:'Spiele',
+    legWon:n => `Leg für ${n}`, bust:'Überworfen!', rest:'Rest', turn:'🎯 Am Wurf', avg:a => `Ø ${a}`, finish:f => `Finish: ${f}`,
+    dartPrompt:n => `Punkte für ${n} (Summe der 3 Darts):`, plus2:'+2', plus3:'+3',
+    tourFormat:'Turniermodus', fmt_rr:'Jeder gegen jeden', fmt_rrko:'Gruppe + Finale & Platz 3', fmt_ko:'K.-o.-System (mit Spiel um Platz 3)',
+    fmtHint:{ rr:'Alle spielen gegeneinander, die Tabelle entscheidet (Sieg 2, Unentschieden 1 Punkt).',
+      rrko:'Erst jeder gegen jeden, dann Finale (1. gegen 2.) und Spiel um Platz 3 (3. gegen 4.).',
+      ko:'Paarungen werden ausgelost. Gewinner spielen gegen Gewinner bis zum Finale, die Verlierer der Halbfinals um Platz 3. Fehlende Plätze werden zu Freilosen.' },
+    groupStage:'Gruppenspiele', third:'Spiel um Platz 3', final:'Finale', semi:'Halbfinale', quarter:'Viertelfinale', r16:'Achtelfinale', roundN:n => `Runde ${n}`,
+    tbd:'offen', bye:'Freilos', decider:(a, b) => `Unentschieden – Entscheidungsschießen:\nOK = ${a} gewinnt, Abbrechen = ${b} gewinnt`,
+    deciderNote:'* nach Entscheidungsschießen',
+    share:'📤 Ergebnis teilen', shareSaved:'Bild gespeichert, Text in der Zwischenablage – jetzt in WhatsApp einfügen', winnerWord:'Sieger',
+    logoPick:'Logo auswählen (Bilddatei)', logoRemove:'Logo entfernen', logoError:'Diese Datei konnte nicht als Bild gelesen werden.',
+    logoFull:'Der Speicher auf diesem Gerät ist voll. Bitte ein kleineres Bild wählen oder andere Logos entfernen.',
+  },
+  en: {
+    speech:'en-US', tagline:'Hands-free scoring – just shout it out.', resume:'▶ Resume current game', openTour:'🏆 Open current tournament',
+    presets:'Game mode', teams:'Teams', addTeam:'+ Add team',
+    teamHint:'Voice command: “Point” + team name. Short, distinct names work best.',
+    rules:'Rules', modePoints:'Target score', modeTime:'Timed (arcade)', target:'Points to win', twoLead:'Win by 2',
+    sets:'Sets', minutes:'Game time (minutes)', savePreset:'☆ Save as custom mode', options:'Options', language:'Language',
+    sounds:'Sound signals', voice:'Voice announcements', startGame:'Start game', startTour:'🏆 Start tournament',
+    presetName:'Name for your custom mode:', delPreset:n => `Remove custom mode “${n}”?`,
+    defaultTeams:['Red','Blue','Green','Yellow','Purple','Orange','Cyan','Pink'],
+    set:n => `Set ${n}`, firstTo:n => n > 1 ? `first to ${n} sets` : '1 set', upTo:(z, two) => `to ${z}${two ? ' · win by 2' : ''}`,
+    timeMode:m => `Timed · ${m} min`, setTime:d => `Set time ${d}`,
+    setBall:'Set point', matchBall:'Match point', sides:'Change sides', paused:'Paused',
+    setWon:(n, s) => `Set to ${n} · ${s}`, wins:n => `${n} wins!`, draw:'Draw!', timeUp:'Time is up!',
+    duration:d => `Duration ${d}`, setsLine:s => `Sets: ${s}`,
+    again:'↻ Rematch', toSetup:'Back to menu', toTour:'Save result to tournament',
+    heard:x => `Heard: “${x}”`, cooldown:x => `Cooldown – ignored: “${x}”`, unknown:x => `No command: “${x}”`,
+    noSR:'This browser has no speech recognition. Please use Chrome, Edge or Safari.', noMic:'Microphone blocked – please allow it in the browser.',
+    corrected:'↶ Correct Back', nothing:'Nothing to correct', confirmLeave:'Back to menu? The game stays saved.',
+    tour:'Tournament', standings:'Standings', matches:'Matches', play:'Play', cols:['#','Team','P','W','D','L','+/−','Pts'],
+    tourNeed:'A tournament needs at least 3 teams.', champ:w => `🏆 Champion: ${w}`, endTour:'End tournament',
+    confirmEndTour:'Really end the tournament? Results will be deleted.', backSetup:'← Back to menu', vs:'vs', draws:'draw',
+    cmds:[['Point <team> / Point for team <team>','+1 point'],['Goal <team>','+1 (football, handball, hockey)'],
+      ['Two points <team> / Three points <team>','+2 / +3 (basketball)'],['Minus point for team <team>','−1 point'],
+      ['Treble 20, bull, 5','Darts: call up to 3 darts'],['Change sides','swap sides'],
+      ['Correction','undo last point'],['Score','announce score'],['New game','reset to 0']],
+    newGame:'New game', setsWord:'Sets', remaining:'Time left', minShort:'minutes',
+    to:'to', sayWin:n => `${n} wins!`, sayDraw:'Draw', saySet:n => `Set to ${n}. Change sides.`,
+    builtin:{ tt:'🏓 Table tennis', badminton:'🏸 Badminton', squash:'🟢 Squash', volley:'🏐 Volleyball', tennis:'🎾 Tennis', padel:'🎾 Padel',
+      fussball:'⚽ Football', basketball:'🏀 Basketball', handball:'🤾 Handball', eishockey:'🏒 Ice hockey', darts501:'🎯 Darts 501', darts301:'🎯 Darts 301', zeit:'⏱ Time arcade' },
+    serveRule:'Serve change', serveTwo:'every 2 points (table tennis)', serveRally:'rally winner serves', serveOff:'no indicator',
+    serve:'Serve', serveSwap:n => `🏓 Serve: ${n} – tap to switch`, serveChange:n => `Serve ${n}`,
+    statsBtn:'📊 History & stats', displayBtn:'🖥 Open second screen', installBtn:'📲 Install as app',
+    displayHint:'Second screen: opens a display-only window, e.g. for a projector, TV (HDMI) or “Cast tab” to a Chromecast.',
+    statsTitle:'History', statsSub:'Recent games on this device', teamStats:'Teams', lastGames:'Recent games',
+    statCols:['Team','Games','Wins','Rate','Best run'], clearStats:'Clear history', confirmClear:'Delete the whole history? This cannot be undone.',
+    noGames:'No finished games yet.', streak:(n, k) => `Longest run: ${n} with ${k} points in a row`, waiting:'Waiting for a game …<br>Start the game on the main device.',
+    modeLabel:'Game type', modeTennis:'Tennis scoring (15-30-40)', modePeriods:'Game clock (halves, quarters …)', modeDarts:'Darts (301/501)',
+    periods:'Periods', halves:'2 halves', thirds:'3 periods', quarters:'4 quarters', periodMin:'Minutes per period',
+    clockDir:'Clock', clockUp:'counts up (football)', clockDown:'counts down (basketball)', values123:'Baskets count 1, 2 or 3 points',
+    onTie:'If tied at the end', drawOk:'Draw', ot5:'5 min overtime', ot10:'10 min overtime',
+    goldenPoint:'Golden point at deuce (padel)', dartStart:'Starting score', doubleOut:'Double out', legs:'Legs',
+    breakHint:'Break – ▶ starts the next period', periodName:(p, n) => n === 2 ? `${p === 1 ? '1st' : '2nd'} half` : n === 4 ? `Q${p}` : `Period ${p}`,
+    overtime:'Overtime', periodEnd:n => `End of ${n}`, tie:'Tied', gameTo:n => `Game ${n}`, games:'Games',
+    legWon:n => `Leg to ${n}`, bust:'Bust!', rest:'Left', turn:'🎯 To throw', avg:a => `avg ${a}`, finish:f => `Checkout: ${f}`,
+    dartPrompt:n => `Score for ${n} (total of 3 darts):`, plus2:'+2', plus3:'+3',
+    tourFormat:'Format', fmt_rr:'Round robin', fmt_rrko:'Group + final & 3rd place', fmt_ko:'Knockout (with 3rd place match)',
+    fmtHint:{ rr:'Everyone plays everyone, the table decides (win 2, draw 1 point).',
+      rrko:'Round robin first, then a final (1st vs 2nd) and a 3rd place match (3rd vs 4th).',
+      ko:'Random draw. Winners play winners up to the final, semi-final losers play for 3rd place. Missing spots become byes.' },
+    groupStage:'Group stage', third:'3rd place match', final:'Final', semi:'Semi-finals', quarter:'Quarter-finals', r16:'Round of 16', roundN:n => `Round ${n}`,
+    tbd:'tbd', bye:'bye', decider:(a, b) => `Draw – shoot-out:\nOK = ${a} wins, Cancel = ${b} wins`,
+    deciderNote:'* after shoot-out',
+    share:'📤 Share result', shareSaved:'Image saved, text copied – paste it into WhatsApp', winnerWord:'Winner',
+    logoPick:'Choose logo (image file)', logoRemove:'Remove logo', logoError:'This file could not be read as an image.',
+    logoFull:'Storage on this device is full. Please choose a smaller image or remove other logos.',
+  },
+};
+const t = (k, ...a) => { const v = I18N[cfg.lang][k] ?? I18N.de[k]; return typeof v === 'function' ? v(...a) : v; };
+
+// ================= Modi =================
+// Grundwerte aller Regeln; jede Sportart überschreibt nur, was bei ihr anders ist
+const DEFAULT_RULES = { mode:'punkte', ziel:11, zwei:true, bestOf:5, minuten:10, aufschlag:'zwei', cap:0, zielLetzter:0, midSwitch:0,
+  perioden:2, periodeMin:45, uhr:'auf', werte:false, verlMin:0, golden:false, dartStart:501, doubleOut:true };
+const BUILTIN = [
+  // Tischtennis: Satz bis 11, 2 Punkte Vorsprung, Best of 5, Aufschlag alle 2 Punkte, im Entscheidungssatz Seitenwechsel bei 5
+  { id:'tt',        mode:'punkte', ziel:11, bestOf:5, aufschlag:'zwei', midSwitch:5 },
+  // Badminton: bis 21, 2 Vorsprung, bei 29:29 entscheidet der 30. Punkt, Best of 3, Seitenwechsel im 3. Satz bei 11
+  { id:'badminton', mode:'punkte', ziel:21, bestOf:3, aufschlag:'rally', cap:30, midSwitch:11 },
+  // Squash (PAR): bis 11, 2 Vorsprung, Best of 5
+  { id:'squash',    mode:'punkte', ziel:11, bestOf:5, aufschlag:'rally' },
+  // Volleyball: bis 25, 2 Vorsprung, 5. Satz bis 15 mit Seitenwechsel bei 8, Best of 5
+  { id:'volley',    mode:'punkte', ziel:25, bestOf:5, aufschlag:'rally', zielLetzter:15, midSwitch:8 },
+  // Tennis: 0-15-30-40-Spiel, Satz bis 6 (2 Vorsprung), Tiebreak bei 6:6 bis 7, Best of 3
+  { id:'tennis',    mode:'tennis', bestOf:3, golden:false },
+  // Padel: wie Tennis, aber Golden Point bei 40:40
+  { id:'padel',     mode:'tennis', bestOf:3, golden:true },
+  // Fußball: 2 × 45 min, Uhr läuft hoch, Unentschieden möglich
+  { id:'fussball',  mode:'perioden', perioden:2, periodeMin:45, uhr:'auf', werte:false, verlMin:0 },
+  // Basketball (FIBA): 4 × 10 min, Uhr läuft runter, Körbe 1/2/3 Punkte, bei Gleichstand 5 min Verlängerung
+  { id:'basketball',mode:'perioden', perioden:4, periodeMin:10, uhr:'ab', werte:true, verlMin:5 },
+  // Handball: 2 × 30 min, Uhr läuft hoch, Unentschieden möglich
+  { id:'handball',  mode:'perioden', perioden:2, periodeMin:30, uhr:'auf', werte:false, verlMin:0 },
+  // Eishockey: 3 × 20 min, Uhr läuft runter, bei Gleichstand 5 min Verlängerung
+  { id:'eishockey', mode:'perioden', perioden:3, periodeMin:20, uhr:'ab', werte:false, verlMin:5 },
+  // Darts: 501 bzw. 301 runterzählen, Double-Out
+  { id:'darts501',  mode:'darts', dartStart:501, doubleOut:true, bestOf:1 },
+  { id:'darts301',  mode:'darts', dartStart:301, doubleOut:true, bestOf:1 },
+  // Zeit-Arcade: feste Spielzeit, meiste Punkte gewinnt
+  { id:'zeit',      mode:'zeit', minuten:10, bestOf:1, aufschlag:'aus' },
+].map(p => ({ ...DEFAULT_RULES, ...p }));
+const RULE_KEYS = Object.keys(DEFAULT_RULES);
+const DISPLAY = new URLSearchParams(location.search).has('anzeige');
+const rulesOf = o => Object.fromEntries(RULE_KEYS.map(k => [k, o[k]]));
+
+let cfg = LS.get('cfg', null) || {
+  lang:'de', sound:true, voice:false, preset:'tt', ...rulesOf(BUILTIN[0]),
+  teams:[{ name:'Rot', color:PALETTE[0] }, { name:'Blau', color:PALETTE[1] }],
+};
+let custom = LS.get('presets', []);
+let game = LS.get('game', null);
+let history = LS.get('history', []);
+let tour = LS.get('tour', null);
+let verlauf = LS.get('verlauf', []);
+cfg = { ...DEFAULT_RULES, ...cfg };
+custom = custom.map(p => ({ ...DEFAULT_RULES, ...p }));
+const saveAll = () => { if (DISPLAY) return; LS.set('verlauf', verlauf); LS.set('cfg', cfg); LS.set('presets', custom); LS.set('game', game); LS.set('history', history.slice(-300)); LS.set('tour', tour); };
+
+// ================= Hilfsfunktionen =================
+const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); const h = Math.floor(s / 3600);
+  const mm = String(Math.floor(s / 60) % 60).padStart(2, '0'), ss = String(s % 60).padStart(2, '0'); return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`; };
+const now = () => Date.now();
+function toast(msg, ms = 1700) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), ms); }
+
+// ================= Töne =================
+let actx = null;
+function audioOn() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch {} }
+function ton(freq, start, dauer, typ = 'triangle', laut = .25, freqEnd) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = typ; o.frequency.setValueAtTime(freq, start);
+  if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, start + dauer);
+  g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(laut, start + .015);
+  g.gain.setValueAtTime(laut, start + dauer * .6); g.gain.exponentialRampToValueAtTime(.001, start + dauer);
+  o.connect(g).connect(actx.destination); o.start(start); o.stop(start + dauer + .05);
+}
+const play = fn => { if (!cfg.sound) return 0; audioOn(); if (!actx) return 0; return fn(actx.currentTime + .03) || 0; };
+const SND = {
+  point:   () => play(t0 => { ton(988, t0, .09, 'sine', .3); ton(1480, t0 + .08, .14, 'sine', .3); return 250; }),
+  correct: () => play(t0 => { ton(620, t0, .3, 'triangle', .3, 300); ton(300, t0 + .28, .18, 'triangle', .25); return 480; }),
+  minus:   () => play(t0 => { ton(392, t0, .14, 'square', .1); ton(262, t0 + .15, .22, 'square', .1); return 400; }),
+  ball:    () => play(t0 => { [880, 1109, 1319].forEach((f, i) => ton(f, t0 + i * .13, .12, 'square', .1)); return 450; }),
+  set:     () => play(t0 => { ton(784, t0, .15); ton(1047, t0 + .16, .25); ton(1319, t0 + .34, .35); return 700; }),
+  sides:   () => play(t0 => { ton(660, t0, .12, 'sine', .25); ton(880, t0 + .14, .12, 'sine', .25); ton(660, t0 + .28, .12, 'sine', .25); ton(880, t0 + .42, .2, 'sine', .25); return 650; }),
+  tick:    () => play(t0 => { ton(1200, t0, .06, 'square', .08); return 80; }),
+  horn:    () => play(t0 => { ton(220, t0, 1.1, 'sawtooth', .12); ton(277, t0, 1.1, 'sawtooth', .1); ton(330, t0, 1.1, 'sawtooth', .08); return 1150; }),
+  fanfare: () => play(t0 => {
+    const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5;
+    [[G5,0,.14],[G5,.15,.14],[G5,.30,.14],[C6,.45,.5],[G5,.95,.18],[C6,1.15,1.3]]
+      .forEach(([f, s, d]) => { ton(f, t0 + s, d, 'square', .12); ton(f / 2, t0 + s, d, 'triangle', .18); });
+    [C5, E5, G5].forEach(f => ton(f, t0 + 1.15, 1.3, 'triangle', .12));
+    return 2500;
+  }),
+};
+const later = (ms, fn) => setTimeout(fn, ms);
+
+// Optionale Sprachansage (Standard: aus)
+let speaking = false;
+// Spielstand als Sprechtext
+const scoreSpeech = () => game.mode === 'tennis' ? `${tennisLabel(0)} ${t('to')} ${tennisLabel(1)}. ${t('games')} ${game.tennis.games.join(` ${t('to')} `)}`
+  : game.mode === 'darts' ? game.teams.map((tm, i) => `${tm.name} ${game.darts.rest[i]}`).join(', ')
+  : game.teams.length === 2 ? game.punkte.join(` ${t('to')} `) : game.teams.map((tm, i) => `${tm.name} ${game.punkte[i]}`).join(', ');
+const standSpeech = () => setBased(game.mode) && game.bestOf > 1
+  ? `${t('set', game.satzLog.length + 1)}. ${scoreSpeech()}. ${t('setsWord')} ${game.saetze.join(` ${t('to')} `)}.`
+  : game.mode === 'zeit' ? `${scoreSpeech()}. ${t('remaining')} ${fmt(total() - elapsed()).replace(':', ' ' + t('minShort') + ' ')}` : scoreSpeech();
+function say(text, force = false) {
+  if ((!cfg.voice && !force) || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = t('speech'); u.rate = 1.1;
+  speaking = true; try { rec && rec.abort(); } catch {}
+  u.onend = u.onerror = () => { speaking = false; if (listening) startRec(); };
+  speechSynthesis.speak(u);
+}
+
+// ================= Ansichten =================
+let wakeLock = null;
+async function lockScreen(on) {
+  try {
+    if (on && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); }
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch {}
+}
+function show(view) {
+  applyI18n();
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === view));
+  if (view === 'game') { lockScreen(true); renderGame(); } else { lockScreen(false); stopListening(true); }
+  if (view === 'setup') renderSetup();
+  if (view === 'tour') renderTour();
+  if (view === 'stats') renderStats();
+  if (!DISPLAY) LS.set('view', view);
+}
+function applyI18n() {
+  document.documentElement.lang = cfg.lang;
+  $$('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+}
+
+// ================= Setup =================
+function renderSetup() {
+  applyI18n();
+  $('resumeBtn').hidden = !(game && !game.sieger);
+  $('resumeTour').hidden = !tour;
+  // Modus-Chips
+  const chips = $('presetChips'); chips.innerHTML = '';
+  const all = [...BUILTIN.map(p => ({ ...p, name:t('builtin')[p.id] })), ...custom.map(p => ({ ...p, custom:true }))];
+  for (const p of all) {
+    const b = document.createElement('button'); b.className = 'chip' + (cfg.preset === p.id ? ' on' : ''); b.textContent = p.name;
+    if (p.custom) { const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕';
+      x.onclick = e => { e.stopPropagation(); if (confirm(t('delPreset', p.name))) { custom = custom.filter(c => c.id !== p.id); if (cfg.preset === p.id) cfg.preset = null; saveAll(); renderSetup(); } };
+      b.appendChild(x); }
+    b.onclick = () => { Object.assign(cfg, rulesOf(p)); cfg.preset = p.id; saveAll(); renderSetup(); };
+    chips.appendChild(b);
+  }
+  // Teams
+  const list = $('teamList'); list.innerHTML = '';
+  cfg.teams.forEach((tm, i) => {
+    const row = document.createElement('div'); row.className = 'team-row';
+    const dot = document.createElement('button'); dot.className = 'dot'; dot.style.background = tm.color; dot.title = 'Farbe';
+    dot.onclick = () => { tm.color = PALETTE[(PALETTE.indexOf(tm.color) + 1) % PALETTE.length]; saveAll(); renderSetup(); };
+    const inp = document.createElement('input'); inp.value = tm.name; inp.maxLength = 20;
+    inp.oninput = () => { tm.name = inp.value; saveAll(); renderCmdHelp(); };
+    inp.onblur = () => { if (!tm.name.trim()) { tm.name = t('defaultTeams')[i] || `Team ${i + 1}`; renderSetup(); } };
+    const del = document.createElement('button'); del.className = 'icon-btn'; del.textContent = '✕'; del.disabled = cfg.teams.length <= 2; del.style.opacity = del.disabled ? .3 : 1;
+    del.onclick = () => { cfg.teams.splice(i, 1); saveAll(); renderSetup(); };
+    // Logo: Bild auswählen → wird verkleinert und im Gerät gespeichert
+    const logo = document.createElement('div'); logo.className = 'logo-slot';
+    const pick = document.createElement('button'); pick.className = 'logo-btn'; pick.title = t('logoPick');
+    pick.innerHTML = tm.logo ? `<img src="${tm.logo}" alt="">` : '<span>🖼</span>';
+    const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
+    pick.onclick = () => file.click();
+    file.onchange = async () => {
+      const f = file.files[0]; if (!f) return;
+      try {
+        const old = tm.logo; tm.logo = await loadLogo(f); LS.set('cfg', cfg);
+        if (!LS.ok) { tm.logo = old; alert(t('logoFull')); }
+        saveAll();
+      } catch { alert(t('logoError')); }
+      renderSetup();
+    };
+    logo.append(pick, file);
+    if (tm.logo) { const rm = document.createElement('button'); rm.className = 'logo-rm'; rm.textContent = '✕'; rm.title = t('logoRemove');
+      rm.onclick = () => { delete tm.logo; saveAll(); renderSetup(); }; logo.appendChild(rm); }
+    row.append(dot, logo, inp, del); list.appendChild(row);
+  });
+  $('addTeam').hidden = cfg.teams.length >= 8;
+  // Regeln
+  $('inServe').value = cfg.aufschlag || 'zwei';
+  $('inTourFormat').value = cfg.tourFormat || 'rr';
+  $('tourFormatHint').textContent = t('fmtHint')[cfg.tourFormat || 'rr'];
+  $('installBtn').hidden = !installEvt;
+  $('inMode').value = cfg.mode;
+  const M = cfg.mode, vis = (id, on) => $(id).hidden = !on;
+  vis('rowZiel', M === 'punkte'); vis('rowZwei', M === 'punkte'); vis('rowServe', M === 'punkte');
+  vis('rowSaetze', M === 'punkte' || M === 'tennis' || M === 'darts'); vis('rowZeit', M === 'zeit');
+  ['rowPerioden','rowPerMin','rowUhr','rowWerte','rowVerl'].forEach(id => vis(id, M === 'perioden'));
+  vis('rowGolden', M === 'tennis'); vis('rowDartStart', M === 'darts'); vis('rowDouble', M === 'darts');
+  $('setsLabel').textContent = M === 'darts' ? t('legs') : t('sets');
+  $('inPerioden').value = String(cfg.perioden); $('inPerMin').value = cfg.periodeMin; $('inUhr').value = cfg.uhr;
+  $('inWerte').checked = cfg.werte; $('inVerl').value = String(cfg.verlMin); $('inGolden').checked = cfg.golden;
+  $('inDartStart').value = String(cfg.dartStart); $('inDouble').checked = cfg.doubleOut;
+  $('inZiel').value = cfg.ziel; $('inZwei').checked = cfg.zwei; $('inSaetze').value = String(cfg.bestOf); $('inMin').value = cfg.minuten;
+  $('inLang').value = cfg.lang; $('inSound').checked = cfg.sound; $('inVoice').checked = cfg.voice;
+  renderCmdHelp();
+}
+function renderCmdHelp() {
+  const ex = cfg.teams[0]?.name || 'Rot';
+  $('cmdHelp').innerHTML = t('cmds').map(([c, d]) => `<div><code>${esc(c.replace(/<[^>]+>/g, ex))}</code><span>${esc(d)}</span></div>`).join('');
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+// Bild auf max. 256 px verkleinern (spart Speicher), Transparenz bleibt erhalten
+function loadLogo(f) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const S = 256, w = img.naturalWidth || S, h = img.naturalHeight || S, k = Math.min(1, S / Math.max(w, h));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      let d = c.toDataURL('image/webp', .85); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
+      resolve(d);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('kein Bild')); };
+    img.src = url;
+  });
+}
+// kleines Logo (oder Farbquadrat) für Listen
+const teamMark = (tm, px = 18) => tm.logo
+  ? `<img src="${tm.logo}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;border-radius:5px;vertical-align:middle;background:rgba(255,255,255,.08)">`
+  : `<span style="display:inline-block;width:${Math.round(px * .6)}px;height:${Math.round(px * .6)}px;border-radius:3px;vertical-align:middle;background:${tm.color}"></span>`;
+const ruleChanged = () => { cfg.preset = null; saveAll(); renderSetup(); };
+
+$('addTeam').onclick = () => {
+  const used = cfg.teams.map(x => x.color);
+  const color = PALETTE.find(c => !used.includes(c)) || PALETTE[cfg.teams.length % PALETTE.length];
+  const names = t('defaultTeams'); const name = names.find(n => !cfg.teams.some(x => x.name === n)) || `Team ${cfg.teams.length + 1}`;
+  cfg.teams.push({ name, color }); saveAll(); renderSetup();
+};
+$('inMode').onchange = e => {
+  // Beim Wechsel der Spielart passende Grundregeln übernehmen (erste Sportart dieser Art)
+  const p = BUILTIN.find(b => b.mode === e.target.value); Object.assign(cfg, rulesOf(p)); ruleChanged();
+};
+$$('[data-step]').forEach(b => b.onclick = () => {
+  const [k, d] = b.dataset.step.split(':'); cfg[k] = Math.max(1, Math.min(k === 'ziel' ? 999 : k === 'periodeMin' ? 90 : 180, Number(cfg[k]) + Number(d))); ruleChanged();
+});
+$('inPerMin').onchange = e => { cfg.periodeMin = Math.max(1, Math.min(90, parseInt(e.target.value) || 10)); ruleChanged(); };
+$('inPerioden').onchange = e => { cfg.perioden = Number(e.target.value); ruleChanged(); };
+$('inUhr').onchange = e => { cfg.uhr = e.target.value; ruleChanged(); };
+$('inWerte').onchange = e => { cfg.werte = e.target.checked; ruleChanged(); };
+$('inVerl').onchange = e => { cfg.verlMin = Number(e.target.value); ruleChanged(); };
+$('inGolden').onchange = e => { cfg.golden = e.target.checked; ruleChanged(); };
+$('inDartStart').onchange = e => { cfg.dartStart = Number(e.target.value); ruleChanged(); };
+$('inDouble').onchange = e => { cfg.doubleOut = e.target.checked; ruleChanged(); };
+$('inZiel').onchange = e => { cfg.ziel = Math.max(1, Math.min(999, parseInt(e.target.value) || 11)); ruleChanged(); };
+$('inMin').onchange = e => { cfg.minuten = Math.max(1, Math.min(180, parseInt(e.target.value) || 10)); ruleChanged(); };
+$('inZwei').onchange = e => { cfg.zwei = e.target.checked; ruleChanged(); };
+$('inSaetze').onchange = e => { cfg.bestOf = Number(e.target.value); ruleChanged(); };
+$('inServe').onchange = e => { cfg.aufschlag = e.target.value; ruleChanged(); };
+$('inTourFormat').onchange = e => { cfg.tourFormat = e.target.value; saveAll(); renderSetup(); };
+$('openStats').onclick = () => show('stats');
+const openDisplay = () => window.open(location.pathname + '?anzeige=1', 'sots-anzeige', 'popup,width=1000,height=600');
+$('openDisplay').onclick = openDisplay;
+$('displayBtn').onclick = openDisplay;
+// App-Installation (Chrome/Edge/Android bieten das an, sobald die Seite über https oder localhost läuft)
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if ($('setup').classList.contains('on')) renderSetup(); });
+$('installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; renderSetup(); };
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+$('inLang').onchange = e => {
+  const old = I18N[cfg.lang].defaultTeams; cfg.lang = e.target.value;
+  cfg.teams.forEach((tm, i) => { if (tm.name === old[i]) tm.name = I18N[cfg.lang].defaultTeams[i]; });   // Standardnamen mitübersetzen
+  saveAll(); renderSetup();
+};
+$('inSound').onchange = e => { cfg.sound = e.target.checked; saveAll(); if (cfg.sound) SND.point(); };
+$('inVoice').onchange = e => { cfg.voice = e.target.checked; saveAll(); };
+$('savePreset').onclick = () => {
+  const name = (prompt(t('presetName')) || '').trim(); if (!name) return;
+  const id = 'c' + now(); custom.push({ id, name:'☆ ' + name, ...rulesOf(cfg) }); cfg.preset = id; saveAll(); renderSetup();
+};
+$('startGame').onclick = () => { audioOn(); newGame(cfg.teams, rulesOf(cfg)); };
+$('resumeBtn').onclick = () => { audioOn(); show('game'); };
+$('resumeTour').onclick = () => show('tour');
+$('startTour').onclick = () => { if (cfg.teams.length < 3) { alert(t('tourNeed')); return; } audioOn(); startTour(); };
+
+// ================= Spiel =================
+const need = () => Math.ceil(game.bestOf / 2);
+const elapsed = () => game.elapsed + (game.running ? now() - game.runStart : 0);
+const total = () => game.minuten * 60000;
+const snap = () => JSON.parse(JSON.stringify({ punkte:game.punkte, saetze:game.saetze, satzLog:game.satzLog, order:game.order, sieger:game.sieger, satzStart:game.satzStart,
+  firstServer:game.firstServer, rallyServer:game.rallyServer, timeline:game.timeline, tennis:game.tennis, darts:game.darts, midDone:game.midDone }));
+
+// Wer hat Aufschlag? (-1 = keine Anzeige)
+function server() {
+  if (!game || game.teams.length !== 2 || game.sieger) return -1;
+  if (game.mode === 'tennis') { const T = game.tennis; if (!T.tb) return T.server; const k = T.pts[0] + T.pts[1]; return (T.tbFirst + Math.floor((k + 1) / 2)) % 2; }
+  if (game.mode !== 'punkte' || game.aufschlag === 'aus') return -1;
+  if (game.aufschlag === 'rally') return game.rallyServer;
+  const start = (game.firstServer + game.satzLog.length) % 2;              // Aufschlag wechselt jeden Satz
+  const Z = zielNow(), [a, b] = game.punkte, tot = a + b, d = 2 * (Z - 1);
+  const k = game.zwei && a >= Z - 1 && b >= Z - 1 ? d / 2 + (tot - d) : Math.floor(tot / 2);   // ab z. B. 10:10 jeder Punkt
+  return (start + k) % 2;
+}
+const atStart = () => game.satzLog.length === 0 && (game.mode === 'tennis' ? game.tennis.pts.every(p => p === 0) && game.tennis.games.every(g => g === 0) : game.punkte.every(p => p === 0));
+
+function newGame(teams, rules, tourMatch = null) {
+  rules = { ...DEFAULT_RULES, ...rules };
+  const n = teams.length;
+  game = {
+    teams:teams.map(x => ({ ...x, name:x.name.trim() || 'Team' })), ...rules,
+    bestOf:rules.mode === 'zeit' || rules.mode === 'perioden' ? 1 : rules.bestOf,
+    periode:0, inBreak:false, periodeStart:0,
+    tennis:rules.mode === 'tennis' ? { pts:[0, 0], games:[0, 0], tb:false, server:0, tbFirst:0 } : null,
+    darts:rules.mode === 'darts' ? { rest:teams.map(() => rules.dartStart), turn:0, legStarter:0, thrown:teams.map(() => 0), scored:teams.map(() => 0), last:teams.map(() => '') } : null,
+    punkte:teams.map(() => rules.mode === 'darts' ? rules.dartStart : 0), saetze:teams.map(() => 0), satzLog:[], order:teams.map((_, i) => i),
+    sieger:null, timeUp:false, elapsed:0, runStart:now(), running:true, satzStart:0, tourMatch, lastTick:null,
+    id:'g' + now(), title:sportTitle(rules), aufschlag:rules.aufschlag || (rules.mode === 'zeit' ? 'aus' : 'zwei'), firstServer:0, rallyServer:0, timeline:[],
+  };
+  history = []; saveAll(); $('winOverlay').classList.remove('show'); show('game');
+}
+function pause() { if (!game.running) return; game.elapsed = elapsed(); game.running = false; }
+function resume() {
+  if (game.running || game.sieger) return;
+  if (game.inBreak) { game.inBreak = false; game.periode++; game.periodeStart = game.elapsed; }   // nächster Abschnitt beginnt
+  game.runStart = now(); game.running = true;
+}
+
+// Entscheidungssatz? (alle Teams brauchen nur noch einen Satz)
+const isDecider = () => game.bestOf > 1 && game.saetze.every(s => s === need() - 1);
+// Zielpunkte im aktuellen Satz (Volleyball: 5. Satz nur bis 15)
+const zielNow = () => isDecider() && game.zielLetzter ? game.zielLetzter : game.ziel;
+// Satz gewonnen mit p Punkten gegen bestes Gegner-Ergebnis m? (Badminton: bei 30 ist Schluss)
+const satzGewonnen = (p, m) => p >= zielNow() && (!game.zwei || p - m >= 2 || (game.cap > 0 && p >= game.cap));
+// Kann Team i mit dem nächsten Punkt den Satz gewinnen?
+function canWinNext(i) {
+  if (game.sieger) return false;
+  if (game.mode === 'tennis') return tennisStep(game.tennis, i, game.golden).setWon;
+  if (game.mode !== 'punkte') return false;
+  return satzGewonnen(game.punkte[i] + 1, Math.max(...game.punkte.filter((_, k) => k !== i)));
+}
+const ballTeamAfter = () => game.mode === 'punkte' && (ballTeam() || game.punkte.some(p => p >= zielNow()));
+function ballTeam() { for (let i = 0; i < game.teams.length; i++) if (canWinNext(i)) return { i, match:game.saetze[i] === need() - 1 }; return null; }
+
+function flash(i, cls = 'flash') { const el = document.querySelector(`.tile[data-i="${i}"]`); if (!el) return; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 280); }
+
+function point(i, wert = 1) {
+  if (!game || game.sieger) return false;
+  if (game.mode === 'darts') return false;
+  if (!game.running) { toast(game.inBreak ? t('breakHint') : t('paused')); return false; }
+  history.push(snap());
+  if (game.mode === 'tennis') return tennisPoint(i);
+  if (game.mode === 'perioden') {
+    wert = game.werte ? wert : 1;
+    game.punkte[i] += wert; game.timeline.push({ i, s:game.periode, d:wert });
+    renderGame(); flash(i); SND.point(); if (navigator.vibrate) navigator.vibrate(50);
+    toast(`+${wert} ${game.teams[i].name} · ${game.punkte.join(':')}`, 1100); say(scoreSpeech()); saveAll(); return true;
+  }
+  const vorher = server();
+  game.punkte[i]++;
+  game.timeline.push({ i, s:game.satzLog.length, d:1 });
+  if (game.aufschlag === 'rally') game.rallyServer = i;
+  if (navigator.vibrate) navigator.vibrate(50);
+  const nachher = server();
+  if (nachher >= 0 && nachher !== vorher && !ballTeamAfter()) later(450, () => toast('🏓 ' + t('serveChange', game.teams[nachher].name), 1100));
+  const p = game.punkte[i], m = Math.max(...game.punkte.filter((_, k) => k !== i));
+  if (game.mode === 'punkte' && satzGewonnen(p, m)) { setWon(i); return true; }
+  // Seitenwechsel mitten im Entscheidungssatz (Tischtennis bei 5, Badminton bei 11, Volleyball bei 8)
+  if (game.mode === 'punkte' && game.midSwitch && isDecider() && !game.midDone && p === game.midSwitch && m < game.midSwitch && game.teams.length === 2) {
+    game.midDone = true; later(900, () => { if (game && !game.sieger) { sideChange(false); SND.sides(); } });
+  }
+  renderGame(); flash(i);
+  const b = ballTeam();
+  if (b) { SND.ball(); toast(`${b.match ? t('matchBall') : t('setBall')} · ${game.teams[b.i].name}`, 1400);
+    say(`${scoreSpeech()}. ${b.match ? t('matchBall') : t('setBall')} ${game.teams[b.i].name}`); }
+  else { SND.point(); say(scoreSpeech()); }
+  saveAll(); return true;
+}
+// ---------- Tennis / Padel ----------
+// Ein Punkt für Spieler i, ohne Nebenwirkungen (auch für die Satzball-Vorschau)
+function tennisStep(T0, i, golden) {
+  const T = JSON.parse(JSON.stringify(T0)), o = 1 - i; T.pts[i]++;
+  let gameWon = false, setWon = false;
+  if (T.tb) { if (T.pts[i] >= 7 && T.pts[i] - T.pts[o] >= 2) { T.games[i]++; gameWon = setWon = true; } }
+  else {
+    const a = T.pts[i], b = T.pts[o];
+    if (a >= 4 && (a - b >= 2 || (golden && b >= 3))) {
+      T.games[i]++; gameWon = true;
+      if (T.games[i] >= 6 && T.games[i] - T.games[o] >= 2) setWon = true;
+    } else if (a === 4 && b === 4) T.pts = [3, 3];   // Einstand
+  }
+  return { T, gameWon, setWon };
+}
+function tennisLabel(i) {
+  const T = game.tennis, a = T.pts[i], b = T.pts[1 - i];
+  if (T.tb) return String(a);
+  if (a >= 3 && b >= 3) return a > b ? 'AD' : '40';
+  return ['0', '15', '30', '40'][Math.min(a, 3)];
+}
+function tennisPoint(i) {
+  const T0 = game.tennis, o = 1 - i;
+  const { T, gameWon, setWon } = tennisStep(T0, i, game.golden);
+  game.tennis = T; game.timeline.push({ i, s:game.satzLog.length, d:1 });
+  if (navigator.vibrate) navigator.vibrate(50);
+  if (!gameWon) {
+    renderGame(); flash(i);
+    if (T.tb && (T.pts[0] + T.pts[1]) % 6 === 0) { SND.sides(); sideChange(false); }
+    else { const b = ballTeam(); if (b) { SND.ball(); toast(`${b.match ? t('matchBall') : t('setBall')} · ${game.teams[b.i].name}`, 1300); } else SND.point(); }
+    saveAll(); return true;
+  }
+  T.pts = [0, 0];
+  const wasTb = T.tb, gamesSum = T.games[0] + T.games[1];
+  if (setWon) {
+    const e = elapsed();
+    game.satzLog.push({ punkte:[...T.games], winner:i, dauer:e - game.satzStart });
+    game.saetze[i]++;
+    if (game.saetze[i] >= need()) { finishMatch([i]); return true; }
+    game.satzStart = e;
+    T.server = wasTb ? 1 - T.tbFirst : 1 - T.server;
+    const s = T.games.join(':'); T.games = [0, 0]; T.tb = false;
+    renderGame(); flash(i); const ms = SND.set(); toast(t('setWon', game.teams[i].name, s), 1800);
+    if (gamesSum % 2 === 1) later(ms + 1900, () => { if (game && !game.sieger) { sideChange(false); SND.sides(); } });
+  } else {
+    T.server = 1 - T.server;
+    if (T.games[0] === 6 && T.games[1] === 6) { T.tb = true; T.tbFirst = T.server; }
+    renderGame(); flash(i); SND.set();
+    toast(`${t('gameTo', game.teams[i].name)} · ${T.games.join(':')}${T.tb ? ' · Tiebreak' : ''}`, 1500);
+    if (gamesSum % 2 === 1) later(1600, () => { if (game && !game.sieger) { sideChange(false); SND.sides(); } });
+  }
+  saveAll(); return true;
+}
+
+// ---------- Spielzeit mit Abschnitten (Fußball, Basketball, …) ----------
+const periodeLen = () => (game.periode < game.perioden ? game.periodeMin : game.verlMin) * 60000;
+const periodeElapsed = () => elapsed() - game.periodeStart;
+function periodeName(p = game.periode) {
+  if (p >= game.perioden) return t('overtime') + (p - game.perioden > 0 ? ' ' + (p - game.perioden + 1) : '');
+  return t('periodName', p + 1, game.perioden);
+}
+function endPeriode() {
+  pause(); game.elapsed = game.periodeStart + periodeLen();
+  const p = game.periode, max = Math.max(...game.punkte), leaders = game.punkte.map((x, k) => x === max ? k : -1).filter(k => k >= 0);
+  const regularOver = p + 1 >= game.perioden;
+  if (regularOver && (leaders.length === 1 || !game.verlMin)) {
+    const id = game.id; const ms = SND.horn();   // Sieger erst nach der Hupe – aber nur, wenn noch dasselbe Spiel läuft
+    later(ms, () => { if (game && game.id === id && !game.sieger) finishMatch(leaders); }); renderGame(); return;
+  }
+  game.inBreak = true; SND.horn();
+  const naechste = periodeName(p + 1);
+  toast(regularOver ? `${t('tie')} → ${naechste}` : `${t('periodEnd', periodeName(p))}`, 2600);
+  // Seitenwechsel zur Halbzeit (bei 3 Dritteln nach jedem Drittel) und vor jeder Verlängerung
+  const halbzeit = game.perioden % 2 === 0 ? p + 1 === game.perioden / 2 : true;
+  if (game.teams.length === 2 && (halbzeit || regularOver)) later(2700, () => { if (game && game.inBreak) { sideChange(false); SND.sides(); } });
+  renderGame(); saveAll();
+}
+
+// ---------- Darts ----------
+const DART_SINGLE = [...Array(20)].map((_, k) => ({ l:String(20 - k), v:20 - k }));
+const DART_TRIPLE = [...Array(20)].map((_, k) => ({ l:'T' + (20 - k), v:3 * (20 - k) }));
+const DART_DOUBLE = [20, 16, 18, 12, 10, 8, 14, 6, 4, 2, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1].map(n => ({ l:'D' + n, v:2 * n }));
+const DART_BULL = { l:'Bull', v:50 };
+const DART_PRE = [...DART_SINGLE, { l:'25', v:25 }, ...DART_TRIPLE, DART_BULL, ...DART_DOUBLE];
+const DART_FIN = [...DART_DOUBLE, DART_BULL];
+const coCache = {};
+// Finish-Vorschlag für den Restwert n (Double-Out), max. 3 Darts
+function checkout(n) {
+  if (n > 170 || n < 2) return '';
+  if (n in coCache) return coCache[n];
+  let r = '';
+  for (const f of DART_FIN) if (f.v === n) { r = f.l; break; }
+  // Beliebte Doppel (D20, D16, D18 …) zuerst, davor möglichst ein einfacher Wurf
+  if (!r) outer2: for (const f of DART_FIN) for (const a of DART_PRE) if (a.v + f.v === n) { r = `${a.l} ${f.l}`; break outer2; }
+  if (!r) outer3: for (const f of DART_FIN) for (const a of [...DART_TRIPLE, DART_BULL, { l:'25', v:25 }, ...DART_SINGLE]) for (const b of DART_PRE) if (a.v + b.v + f.v === n) { r = `${a.l} ${b.l} ${f.l}`; break outer3; }
+  return coCache[n] = r;
+}
+const NUMW = { null:0, eins:1, one:1, zwei:2, zwo:2, two:2, drei:3, three:3, vier:4, four:4, fuenf:5, five:5, sechs:6, six:6, sieben:7, seven:7, acht:8, eight:8,
+  neun:9, nine:9, zehn:10, ten:10, elf:11, eleven:11, zwoelf:12, twelve:12, dreizehn:13, thirteen:13, vierzehn:14, fourteen:14, fuenfzehn:15, fifteen:15,
+  sechzehn:16, sixteen:16, siebzehn:17, seventeen:17, achtzehn:18, eighteen:18, neunzehn:19, nineteen:19, zwanzig:20, twenty:20, fuenfundzwanzig:25 };
+const DART_FILL = new Set(['ein','eine','einen','einer','die','der','das','den','und','and','the','a','an','ich','habe','hab','hat','getroffen','dann','noch','mit','hit',
+  'i','have','got','im','in','zum','zur','auf','erste','erster','zweite','zweiter','dritte','dritter','pfeil','dart','darts','punkt','punkte','points','feld','von','with','plus']);
+// "Bull, Triple 20 und eine 3" → [{v:50,dbl},{v:60},{v:3}]   (null = kein Wurf erkannt)
+function parseDarts(s) {
+  const w = translit(s).split(' ').filter(Boolean);
+  const out = []; let mult = 1, unknown = 0, outer = false;
+  for (let k = 0; k < w.length && out.length < 3; k++) {
+    let x = w[k];
+    const m = x.match(/^([tdsx])(\d{1,2})$/);
+    if (m) { const n = +m[2]; if (n >= 1 && n <= 20) out.push({ v:n * (m[1] === 't' || m[1] === 'x' ? 3 : m[1] === 'd' ? 2 : 1), dbl:m[1] === 'd', l:m[1].toUpperCase().replace('S', '') + n }); continue; }
+    if (/^(triple|tripel|treble|trippel|tripple|dribbel|tribble|trible|dreifach|dreifache)$/.test(x)) { mult = 3; continue; }
+    if (/^(double|doppel|doppelt|doppelte|dabel|dobble|doubel)$/.test(x)) { mult = 2; continue; }
+    if (/^(single|einfach|einfache|einzel)$/.test(x)) { mult = 1; continue; }
+    if (/^(outer|halb|halbe|kleine|kleines|kleiner)$/.test(x)) { outer = true; continue; }
+    if (/^(bull|bulls|bullseye|bullauge|bul|bool|pull)$/.test(x)) { out.push(outer || (mult === 1 && /^(single|einfach)$/.test(w[k - 1] || '')) ? { v:25, l:'25' } : { v:50, dbl:true, l:'Bull' }); mult = 1; outer = false; continue; }
+    if (/^(daneben|miss|vorbei|aus|nix|nichts|null|zero)$/.test(x)) { out.push({ v:0, l:'0' }); mult = 1; continue; }
+    let n = /^\d+$/.test(x) ? +x : NUMW[x];
+    if (n !== undefined) {
+      if (n === 50) out.push({ v:50, dbl:true, l:'Bull' });
+      else if (n === 25 && mult === 1) out.push({ v:25, l:'25' });
+      else if (n >= 0 && n <= 20) out.push({ v:n * mult, dbl:mult === 2, l:(mult === 3 ? 'T' : mult === 2 ? 'D' : '') + n });
+      else if (n > 20 && n <= 180 && !out.length && mult === 1) { out.push({ v:n, total:true, l:String(n) }); break; }   // ganze Aufnahme als Summe
+      else unknown++;
+      mult = 1; continue;
+    }
+    if (!DART_FILL.has(x)) unknown++;
+  }
+  return out.length && unknown <= 2 ? out : null;   // viele fremde Wörter = wohl normales Gespräch
+}
+function dartsTurn(darts) {
+  if (!game || game.sieger || game.mode !== 'darts') return false;
+  if (!game.running) { toast(t('paused')); return false; }
+  history.push(snap());
+  const D = game.darts, p = D.turn, start = D.rest[p];
+  let rest = start, bust = false, fin = false;
+  for (const d of darts) {
+    rest -= d.v;
+    if (rest < 0 || (game.doubleOut && rest === 1)) { bust = true; break; }
+    if (rest === 0) { if (game.doubleOut && !d.dbl && !d.total) bust = true; else fin = true; break; }
+  }
+  const sum = darts.reduce((s, d) => s + d.v, 0);
+  D.thrown[p] += darts.some(d => d.total) ? 3 : darts.length;
+  D.last[p] = darts.map(d => d.l).join(' · ') + ` = ${sum}`;
+  if (bust) { rest = start; D.last[p] += ' ✕'; }
+  D.scored[p] += start - rest; D.rest[p] = rest; game.punkte = [...D.rest];
+  game.timeline.push({ i:p, s:game.satzLog.length, d:start - rest });
+  if (navigator.vibrate) navigator.vibrate(50);
+  if (fin) {
+    const e = elapsed();
+    game.satzLog.push({ punkte:[...D.rest], winner:p, dauer:e - game.satzStart });
+    game.saetze[p]++;
+    if (game.saetze[p] >= need()) { finishMatch([p]); return true; }
+    game.satzStart = e;
+    D.rest = D.rest.map(() => game.dartStart); game.punkte = [...D.rest];
+    D.legStarter = (D.legStarter + 1) % game.teams.length; D.turn = D.legStarter;
+    renderGame(); SND.set(); toast(t('legWon', game.teams[p].name), 1800); saveAll(); return true;
+  }
+  D.turn = (p + 1) % game.teams.length;
+  renderGame(); flash(p);
+  if (bust) { SND.minus(); toast(`${t('bust')} ${game.teams[p].name} · ${start}`, 1600); }
+  else { SND.point(); toast(`${game.teams[p].name}: ${sum} · ${t('rest')} ${rest}`, 1300); }
+  say(bust ? t('bust') : `${sum}. ${t('rest')} ${rest}`);
+  saveAll(); return true;
+}
+
+function minus(i) {
+  if (!game || game.sieger || game.punkte[i] <= 0 || game.mode === 'tennis' || game.mode === 'darts') return false;
+  history.push(snap()); game.punkte[i]--; game.timeline.push({ i, s:game.satzLog.length, d:-1 }); renderGame(); flash(i, 'minus'); SND.minus();
+  toast(`−1 ${game.teams[i].name}`, 1000); saveAll(); return true;
+}
+function correctBack() {
+  if (!game) return;
+  const prev = history.pop();
+  if (!prev) { toast(t('nothing'), 1000); return; }
+  const wasOver = !!game.sieger;
+  Object.assign(game, prev);
+  if (game.timeUp) { finishTime(false); }
+  else if (wasOver && !game.sieger) { $('winOverlay').classList.remove('show'); resume(); verlauf = verlauf.filter(r => r.id !== game.id); }
+  renderGame(); SND.correct(); toast(t('corrected'), 900); saveAll();
+}
+function sideChange(manual = true) {
+  if (!game || game.teams.length < 2) return;
+  if (manual) history.push(snap());
+  game.order.reverse(); renderGame(); toast('⇄ ' + t('sides'), 1800);
+  if (manual) { SND.sides(); say(t('sides')); }
+  saveAll();
+}
+function setWon(i) {
+  const e = elapsed();
+  game.satzLog.push({ punkte:[...game.punkte], winner:i, dauer:e - game.satzStart });
+  game.saetze[i]++;
+  if (game.saetze[i] >= need()) { finishMatch([i]); return; }
+  const s = game.punkte.join(':');
+  game.punkte = game.punkte.map(() => 0); game.satzStart = e;
+  renderGame(); flash(i);
+  const ms = SND.set();
+  toast(t('setWon', game.teams[i].name, s), 1800);
+  say(t('saySet', game.teams[i].name));
+  if (game.teams.length === 2) later(ms + 1900, () => { if (game && !game.sieger) { sideChange(false); SND.sides(); } });
+  saveAll();
+}
+// ---------- Verlauf ----------
+const setBased = m => m === 'punkte' || m === 'tennis' || m === 'darts';
+function longestRun(tl) {
+  let best = { i:-1, n:0 }, cur = -1, n = 0;
+  for (const e of tl) { if (e.d <= 0) continue; if (e.i === cur) n++; else { cur = e.i; n = 1; } if (n > best.n) best = { i:cur, n }; }
+  return best;
+}
+function runsPerTeam(tl, n) {
+  const best = Array(n).fill(0); let cur = -1, k = 0;
+  for (const e of tl) { if (e.d <= 0) continue; if (e.i === cur) k++; else { cur = e.i; k = 1; } best[cur] = Math.max(best[cur], k); }
+  return best;
+}
+// Name der Sportart für Ergebnisbild und Verlauf (z. B. „🏓 Tischtennis“)
+function sportTitle(rules) {
+  const p = BUILTIN.find(b => b.id === cfg.preset) || custom.find(c => c.id === cfg.preset);
+  if (p && RULE_KEYS.every(k => p[k] === rules[k])) return p.custom || p.name ? p.name : t('builtin')[p.id];
+  return { punkte:t('modePoints'), zeit:t('modeTime'), perioden:t('modePeriods'), tennis:t('modeTennis'), darts:t('modeDarts') }[rules.mode] || '';
+}
+
+// ---------- Ergebnis als Bild teilen ----------
+const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+function rrect(x, ctx, X, Y, W, H, R) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X, Y, W, H, R) : ctx.rect(X, Y, W, H); }
+// r = Spiel oder Verlaufseintrag: teams, winners, saetze, satzLog, punkte, mode, bestOf, dauer, date, title
+async function resultImage(r) {
+  const S = 1080, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  try { await document.fonts.load('900 100px Outfit'); } catch {}
+  const F = (w, px) => `${w} ${px}px Outfit, system-ui, sans-serif`;
+  const g = x.createLinearGradient(0, 0, S, S); g.addColorStop(0, '#1d2547'); g.addColorStop(1, '#0b0e17'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.fillStyle = '#6ff0c0'; x.font = F(800, 34); x.fillText('📣 Shout-out-to-Score', S / 2, 80);
+  x.fillStyle = '#fff'; x.font = F(900, 58); x.fillText(r.title || '', S / 2, 160);
+  x.fillStyle = '#8c94aa'; x.font = F(600, 30);
+  x.fillText(new Date(r.date || now()).toLocaleString(cfg.lang === 'de' ? 'de-DE' : 'en-GB', { dateStyle:'medium', timeStyle:'short' }) + ' · ' + fmt(r.dauer || 0), S / 2, 210);
+  const setBasedR = setBased(r.mode) && r.bestOf > 1;
+  const last = setBased(r.mode) && r.satzLog.length ? r.satzLog[r.satzLog.length - 1].punkte : r.punkte;
+  const main = setBasedR ? r.saetze : last;
+  const logos = await Promise.all(r.teams.map(tm => tm.logo ? loadImg(tm.logo) : null));
+  const single = r.winners.length === 1;
+  if (r.teams.length === 2) {
+    r.teams.forEach((tm, i) => {
+      const X = 70 + i * 490, Y = 260, W = 450, H = 520;
+      const cg = x.createLinearGradient(X, Y, X + W, Y + H); cg.addColorStop(0, tm.color); cg.addColorStop(1, '#05060a');
+      x.fillStyle = cg; rrect(0, x, X, Y, W, H, 40); x.fill();
+      if (single && r.winners[0] === i) { x.strokeStyle = '#ffd84d'; x.lineWidth = 8; rrect(0, x, X, Y, W, H, 40); x.stroke();
+        x.fillStyle = '#ffd84d'; rrect(0, x, X + W / 2 - 110, Y - 26, 220, 52, 26); x.fill(); x.fillStyle = '#111'; x.font = F(900, 30); x.fillText('🏆 ' + t('winnerWord'), X + W / 2, Y + 11); }
+      if (logos[i]) { const L = 150, k = Math.min(L / logos[i].width, L / logos[i].height); x.drawImage(logos[i], X + W / 2 - logos[i].width * k / 2, Y + 50 + (L - logos[i].height * k) / 2, logos[i].width * k, logos[i].height * k); }
+      x.fillStyle = '#fff'; x.font = F(900, 44); x.fillText(tm.name.toUpperCase().slice(0, 16), X + W / 2, Y + (logos[i] ? 250 : 130));
+      x.font = F(900, 220); x.fillText(String(main[i]), X + W / 2, Y + (logos[i] ? 470 : 420));
+    });
+    x.fillStyle = '#fff'; x.font = F(900, 80); x.fillText(':', S / 2, 560);
+  } else {
+    const order = r.teams.map((tm, i) => i).sort((a, b) => r.mode === 'darts' ? main[a] - main[b] : main[b] - main[a]);
+    const rowH = Math.min(100, 560 / order.length);
+    order.forEach((i, k) => {
+      const tm = r.teams[i], Y = 260 + k * (rowH + 12);
+      x.fillStyle = tm.color; rrect(0, x, 90, Y, 900, rowH, 24); x.fill();
+      x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = F(900, rowH * .45);
+      x.fillText(`${k + 1}.`, 120, Y + rowH * .64);
+      let nx = 200; if (logos[i]) { const L = rowH * .7, q = Math.min(L / logos[i].width, L / logos[i].height); x.drawImage(logos[i], nx, Y + (rowH - logos[i].height * q) / 2, logos[i].width * q, logos[i].height * q); nx += L + 20; }
+      x.fillText((r.winners.includes(i) && single ? '🏆 ' : '') + tm.name.slice(0, 18), nx, Y + rowH * .64);
+      x.textAlign = 'right'; x.fillText(String(main[i]), 960, Y + rowH * .64); x.textAlign = 'center';
+    });
+  }
+  x.textAlign = 'center';
+  x.fillStyle = '#fff'; x.font = F(800, 40);
+  x.fillText(single ? t('wins', r.teams[r.winners[0]].name) : t('draw'), S / 2, 880);
+  if (setBasedR) { x.fillStyle = '#8c94aa'; x.font = F(600, 32); x.fillText(r.satzLog.map(s => s.punkte.join(':')).join('   '), S / 2, 940); }
+  return c;
+}
+function shareText(r) {
+  const setBasedR = setBased(r.mode) && r.bestOf > 1;
+  const main = setBasedR ? r.saetze.join(':') + ' (' + r.satzLog.map(s => s.punkte.join(':')).join(', ') + ')'
+    : (setBased(r.mode) && r.satzLog.length ? r.satzLog[r.satzLog.length - 1].punkte : r.punkte).join(':');
+  const who = r.winners.length === 1 ? '🏆 ' + t('wins', r.teams[r.winners[0]].name) : t('draw');
+  return `${who} ${main}\n${r.title || ''} – ${r.teams.map(tm => tm.name).join(` ${t('vs')} `)}\n📣 Shout-out-to-Score`;
+}
+async function shareResult(r) {
+  toast('📤 …', 800);
+  const canvas = await resultImage(r);
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  const file = new File([blob], `Ergebnis-${new Date(r.date || now()).toISOString().slice(0, 10)}.png`, { type:'image/png' });
+  const text = shareText(r);
+  try {
+    if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], text }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  // Kein Teilen-Menü (z. B. am PC): Bild speichern und Text in die Zwischenablage
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  try { await navigator.clipboard.writeText(text); } catch {}
+  toast(t('shareSaved'), 2200);
+}
+const gameAsRecord = () => ({ ...game, date:now(), dauer:elapsed(), winners:game.sieger || [] });
+
+function saveRecord() {
+  if (DISPLAY || !game || !game.sieger) return;
+  const rec = { id:game.id, date:now(), teams:game.teams.map(x => ({ name:x.name, color:x.color })), mode:game.mode, ziel:game.ziel, bestOf:game.bestOf,
+    minuten:game.minuten, punkte:[...game.punkte], saetze:[...game.saetze], satzLog:game.satzLog.map(s => ({ punkte:s.punkte, dauer:s.dauer })),
+    winners:[...game.sieger], dauer:elapsed(), timeline:game.timeline, tour:game.tourMatch != null, title:game.title || '' };
+  verlauf = [rec, ...verlauf.filter(r => r.id !== rec.id)].slice(0, 50);
+  saveAll();
+}
+// Verlaufsgrafik: Punkte je Team innerhalb jedes Satzes, Satzwechsel als gestrichelte Linie
+function chartSVG(rec) {
+  const W = 320, H = 130, P = 8, tl = rec.timeline || [];
+  if (!tl.length) return '';
+  const cnt = rec.teams.map(() => 0), series = rec.teams.map(() => [[0, 0]]), breaks = [];
+  let set = 0, maxY = 1;
+  tl.forEach((e, k) => {
+    if (e.s !== set) { set = e.s; breaks.push(k); cnt.fill(0); series.forEach(s => s.push([k, 0])); }
+    cnt[e.i] += e.d; series.forEach((s, ti) => s.push([k + 1, cnt[ti]])); maxY = Math.max(maxY, ...cnt);
+  });
+  const X = x => P + x / tl.length * (W - 2 * P), Y = y => H - P - y / maxY * (H - 2 * P);
+  const lines = series.map((s, ti) => `<polyline fill="none" stroke="${rec.teams[ti].color}" stroke-width="2.5" stroke-linejoin="round" points="${s.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ')}"/>`).join('');
+  const br = breaks.map(k => `<line x1="${X(k)}" x2="${X(k)}" y1="${P}" y2="${H - P}" stroke="#8c94aa" stroke-dasharray="3 4" stroke-width="1"/>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Punkteverlauf">${br}${lines}</svg>`;
+}
+function resultText(r) {
+  const last = setBased(r.mode) && r.satzLog.length ? r.satzLog[r.satzLog.length - 1].punkte : r.punkte;
+  return setBased(r.mode) && r.bestOf > 1 ? r.saetze.join(':') + ' (' + r.satzLog.map(s => s.punkte.join(':')).join(', ') + ')' : last.join(':');
+}
+function renderStats() {
+  applyI18n();
+  const agg = {};
+  for (const r of verlauf) r.teams.forEach((tm, i) => {
+    const a = agg[tm.name] ||= { name:tm.name, color:tm.color, sp:0, s:0, run:0 };
+    a.sp++; if (r.winners.length === 1 && r.winners[0] === i) a.s++;
+    a.run = Math.max(a.run, runsPerTeam(r.timeline || [], r.teams.length)[i]);
+  });
+  const rows = Object.values(agg).sort((x, y) => y.s - x.s || y.sp - x.sp), c = t('statCols');
+  $('teamStats').innerHTML = rows.length ? `<tr>${c.map(h => `<th>${h}</th>`).join('')}</tr>` + rows.map(x =>
+    `<tr><td style="text-align:left"><span class="sw" style="display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;background:${x.color}"></span>${esc(x.name)}</td><td>${x.sp}</td><td>${x.s}</td><td>${Math.round(x.s / x.sp * 100)}%</td><td>${x.run}</td></tr>`).join('')
+    : `<tr><td style="text-align:left;color:var(--mut)">${t('noGames')}</td></tr>`;
+  const list = $('histList'); list.innerHTML = '';
+  for (const r of verlauf) {
+    const d = document.createElement('div'); d.className = 'hist';
+    const when = new Date(r.date).toLocaleString(cfg.lang === 'de' ? 'de-DE' : 'en-GB', { dateStyle:'short', timeStyle:'short' });
+    const names = r.teams.map((tm, i) => `<span class="pill" style="background:${tm.color}">${r.winners.includes(i) && r.winners.length === 1 ? '🏆 ' : ''}${esc(tm.name)}</span>`).join('');
+    const lr = longestRun(r.timeline || []);
+    d.innerHTML = `<div class="top2"><div>${names}</div><b>${esc(resultText(r))}</b></div><div class="when">${when} · ${fmt(r.dauer)}${r.tour ? ' · 🏆' : ''}</div>
+      <div class="det">${lr.n ? esc(t('streak', r.teams[lr.i].name, lr.n)) : ''}${chartSVG(r)}<button class="chipbtn share">${t('share')}</button></div>`;
+    d.onclick = () => d.classList.toggle('open');
+    d.querySelector('.share').onclick = e => { e.stopPropagation(); shareResult(r); };
+    list.appendChild(d);
+  }
+}
+$('statsBack').onclick = () => show('setup');
+$('statsClear').onclick = () => { if (confirm(t('confirmClear'))) { verlauf = []; saveAll(); renderStats(); } };
+
+function finishMatch(winners) {
+  pause(); game.sieger = winners; renderGame(); saveRecord(); saveAll();
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+  const ms = SND.fanfare();
+  later(ms, () => say(winners.length === 1 ? t('sayWin', game.teams[winners[0]].name) : t('sayDraw')));
+  showWin();
+}
+function finishTime(sound = true) {
+  game.timeUp = true; game.running = false; game.elapsed = total();
+  const max = Math.max(...game.punkte);
+  const winners = game.punkte.map((p, i) => p === max ? i : -1).filter(i => i >= 0);
+  if (sound) { game.sieger = winners; renderGame(); saveRecord(); saveAll(); toast(t('timeUp'), 1500);
+    const ms = SND.horn(); later(ms, () => { if (winners.length === 1) SND.fanfare(); say(winners.length === 1 ? t('sayWin', game.teams[winners[0]].name) : t('sayDraw')); });
+    if (navigator.vibrate) navigator.vibrate([400, 150, 400]); }
+  else { game.sieger = winners; saveRecord(); }
+  showWin();
+}
+function showWin() {
+  const w = game.sieger; if (!w) return;
+  const single = w.length === 1;
+  $('winIcon').textContent = single ? '🏆' : '🤝';
+  $('winTitle').textContent = single ? t('wins', game.teams[w[0]].name) : t('draw');
+  const last = setBased(game.mode) && game.satzLog.length ? game.satzLog[game.satzLog.length - 1].punkte : game.punkte;
+  $('winScore').innerHTML = game.teams.map((tm, i) => `<span style="background:${tm.color}">${tm.logo ? teamMark(tm, 24) + ' ' : ''}${esc(tm.name)} ${last[i]}</span>`).join('');
+  $('winIcon').innerHTML = single && game.teams[w[0]].logo ? `<img src="${game.teams[w[0]].logo}" alt="" style="width:96px;height:96px;object-fit:contain">` : (single ? '🏆' : '🤝');
+  $('winSets').textContent = game.bestOf > 1 ? t('setsLine', game.saetze.join(':') + '  (' + game.satzLog.map(s => s.punkte.join(':')).join(', ') + ')') : '';
+  $('winTime').textContent = t('duration', fmt(elapsed()));
+  const lr = longestRun(game.timeline || []);
+  $('winStreak').textContent = lr.n > 1 ? t('streak', game.teams[lr.i].name, lr.n) : '';
+  $('winChart').innerHTML = chartSVG({ teams:game.teams, timeline:game.timeline || [] });
+  $('winTour').hidden = game.tourMatch == null;
+  $('winOverlay').classList.add('show');
+}
+
+function layoutTiles() {
+  const n = game.teams.length, land = innerWidth > innerHeight;
+  const cols = n === 2 ? (land ? 2 : 1) : n <= 4 ? 2 : (land ? Math.ceil(n / 2) : 2);
+  const rows = Math.ceil(n / cols);
+  const el = $('tiles'); el.style.gridTemplateColumns = `repeat(${cols},1fr)`; el.style.gridTemplateRows = `repeat(${rows},1fr)`;
+  const w = el.clientWidth / cols, h = el.clientHeight / rows;
+  el.style.setProperty('--fs', Math.max(48, Math.min(w * .55, h * .58)) + 'px');
+}
+let prevScore = null;
+$('serveSwap').onclick = () => { if (!game || !atStart()) return; game.firstServer = 1 - game.firstServer; game.rallyServer = 1 - game.rallyServer; renderGame(); saveAll(); };
+function renderGame() {
+  if (!game) { if (DISPLAY) $('tiles').innerHTML = `<div class="wait">${t('waiting')}</div>`; return; }
+  const el = $('tiles'); el.innerHTML = '';
+  const b = ballTeam(), max = Math.max(...game.punkte);
+  for (const i of game.order) {
+    const tm = game.teams[i];
+    const d = document.createElement('div'); d.className = 'tile'; d.dataset.i = i; d.style.setProperty('--c', tm.color);
+    if (game.teams.length > 2 && game.punkte[i] === max && max > 0) d.classList.add('lead');
+    const dots = game.bestOf > 1 ? `<div class="tsets">${Array.from({ length:need() }, (_, k) => `<i class="${k < game.saetze[i] ? 'won' : ''}"></i>`).join('')}</div>` : '';
+    const badge = b && b.i === i ? (b.match ? t('matchBall') : t('setBall')) : (game.sieger && game.sieger.includes(i) ? '🏆' : '');
+    const srv = server() === i ? `<div class="tserve">${t('serve')}</div>` : '';
+    // Hauptzahl und Zusatzzeile je nach Spielart
+    let big = game.punkte[i], extra = '';
+    if (game.mode === 'tennis') { big = tennisLabel(i); extra = `<div class="textra">${t('games')} ${game.tennis.games[i]}</div>`; }
+    if (game.mode === 'darts') {
+      const D = game.darts, am = D.turn === i && !game.sieger, avg = D.thrown[i] ? (D.scored[i] / D.thrown[i] * 3).toFixed(1) : '–';
+      const co = am && game.doubleOut ? checkout(D.rest[i]) : '';
+      extra = `<div class="textra">${esc(D.last[i] || '')}</div><div class="textra">${t('avg', avg)}${co ? ' · ' + esc(t('finish', co)) : ''}</div>`;
+      if (am) d.classList.add('lead');
+    }
+    const turnBadge = game.mode === 'darts' && game.darts.turn === i && !game.sieger ? t('turn') : '';
+    const badgeTxt = badge || turnBadge;
+    const plusBtns = game.mode === 'perioden' && game.werte && !DISPLAY ? `<div class="tplus"><button data-w="2">${t('plus2')}</button><button data-w="3">${t('plus3')}</button></div>` : '';
+    d.innerHTML = `<div class="tbadge ${badgeTxt ? 'show' : ''}" ${turnBadge && !badge ? 'style="animation:none;background:#fff"' : ''}>${badgeTxt}</div>${tm.logo ? `<img class="tlogo" src="${tm.logo}" alt="">` : ''}<div class="tname">${esc(tm.name)}</div><div class="tscore">${big}</div>${extra}${dots}${srv}${plusBtns}`;
+    if (DISPLAY) { if (prevScore && prevScore[i] !== game.punkte[i]) setTimeout(() => flash(i), 0); el.appendChild(d); continue; }
+    d.querySelectorAll('.tplus button').forEach(btn => btn.onclick = e => { e.stopPropagation(); audioOn(); point(i, Number(btn.dataset.w)); });
+    if (game.mode === 'darts') {
+      // Darts ohne Stimme: Spieler am Wurf antippen und die Summe der Aufnahme eingeben
+      d.onclick = () => {
+        if (game.sieger || game.darts.turn !== i) return;
+        const v = parseInt(prompt(t('dartPrompt', tm.name)) || '', 10);
+        if (v >= 0 && v <= 180) { audioOn(); dartsTurn([{ v, total:true, l:String(v) }]); }
+      };
+      el.appendChild(d); continue;
+    }
+    // Tippen = +1, lange drücken = −1
+    let lp = null, long = false;
+    d.onpointerdown = () => { long = false; lp = setTimeout(() => { long = true; minus(i); }, 650); };
+    d.onpointerup = d.onpointerleave = () => clearTimeout(lp);
+    d.onclick = () => { if (!long) { audioOn(); point(i); } };
+    el.appendChild(d);
+  }
+  layoutTiles();
+  const log = game.satzLog.map(s => s.punkte.join(':')).join('  ');
+  const setNr = game.satzLog.length + 1 - (game.sieger ? 1 : 0);
+  $('meta').textContent =
+      game.mode === 'zeit' ? t('timeMode', game.minuten)
+    : game.mode === 'perioden' ? (game.inBreak ? t('breakHint') : periodeName())
+    : game.mode === 'tennis' ? `${t('set', setNr)}${game.tennis.tb ? ' · Tiebreak' : ''}${game.golden ? ' · Golden Point' : ''}`
+    : game.mode === 'darts' ? `Leg ${setNr} · ${game.dartStart}${game.doubleOut ? ' · Double-Out' : ''}`
+    : `${t('set', setNr)} · ${t('upTo', zielNow(), game.zwei)}${game.cap ? ' · max ' + game.cap : ''}`;
+  $('sub').textContent = game.mode === 'punkte' || game.mode === 'tennis' || game.mode === 'darts'
+    ? [game.bestOf > 1 ? t('firstTo', need()) : '', log].filter(Boolean).join(' · ') : '';
+  $('pauseIcon').innerHTML = game.running || game.sieger ? '<path d="M9 5v14M15 5v14"/>' : '<path d="M7 4l13 8-13 8z"/>';
+  $('sideBtn').hidden = game.teams.length !== 2;
+  const sv = server();
+  $('serveRow').hidden = !(sv >= 0 && atStart());
+  if (sv >= 0) $('serveSwap').textContent = t('serveSwap', game.teams[sv].name);
+  prevScore = [...game.punkte];
+  tick();
+}
+function tick() {
+  if (!game || !$('game').classList.contains('on')) return;
+  const c = $('clock');
+  if (game.mode === 'zeit') {
+    const rem = total() - elapsed();
+    c.textContent = fmt(Math.ceil(rem / 1000) * 1000);
+    c.classList.toggle('warn', rem <= 10000 && !game.sieger);
+    const sec = Math.ceil(rem / 1000);
+    if (!DISPLAY && game.running && sec <= 5 && sec > 0 && game.lastTick !== sec) { game.lastTick = sec; SND.tick(); }
+    if (!DISPLAY && rem <= 0 && !game.timeUp) finishTime(true);
+  } else if (game.mode === 'perioden') {
+    const pe = periodeElapsed(), len = periodeLen(), rem = len - pe;
+    if (game.uhr === 'ab') c.textContent = fmt(Math.ceil(rem / 1000) * 1000);
+    else { const basis = game.periode < game.perioden ? game.periode * game.periodeMin : game.perioden * game.periodeMin + (game.periode - game.perioden) * game.verlMin;
+      c.textContent = fmt(basis * 60000 + Math.min(pe, len)); }
+    c.classList.toggle('warn', rem <= 10000 && game.running);
+    const sec = Math.ceil(rem / 1000);
+    if (!DISPLAY && game.running && sec <= 5 && sec > 0 && game.lastTick !== sec) { game.lastTick = sec; SND.tick(); }
+    if (!DISPLAY && game.running && rem <= 0 && !game.sieger) endPeriode();
+  } else {
+    c.classList.remove('warn');
+    c.textContent = fmt(elapsed());
+    if (game.bestOf > 1 && !game.sieger) $('meta').title = t('setTime', fmt(elapsed() - game.satzStart));
+  }
+  c.style.opacity = game.running || game.sieger ? 1 : (Math.floor(now() / 500) % 2 ? .35 : 1);
+}
+setInterval(tick, 250);
+setInterval(() => { if (game && game.running) LS.set('game', game); }, 5000);
+addEventListener('resize', () => { if (game && $('game').classList.contains('on')) layoutTiles(); });
+
+$('undoBtn').onclick = correctBack;
+$('pauseBtn').onclick = () => { if (!game || game.sieger) return; game.running ? pause() : resume(); renderGame(); saveAll(); };
+$('sideBtn').onclick = () => sideChange(true);
+$('menuBtn').onclick = () => { if (game.sieger || confirm(t('confirmLeave'))) { pause(); saveAll(); show(game.tourMatch != null && game.sieger ? 'tour' : 'setup'); } };
+$('winAgain').onclick = () => { const g = game; newGame(g.teams, rulesOf(g), g.tourMatch); };
+$('winShare').onclick = () => { if (game && game.sieger) shareResult(gameAsRecord()); };
+$('winSetup').onclick =() => { $('winOverlay').classList.remove('show'); show('setup'); };
+$('winTour').onclick = () => { recordTourResult(); $('winOverlay').classList.remove('show'); show('tour'); };
+
+// ================= Sprachbefehle =================
+const translit = s => s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length:n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+const sim = (a, b) => (!a || !b) ? 0 : 1 - lev(a, b) / Math.max(a.length, b.length);
+// Wörter, die die Erkennung oft statt der Farbnamen liefert
+const ALIAS = {
+  rot:['rot','rote','roten','roter','roth','rott','brot','tot','rod','red'], red:['red','read','rad','bread','fred','redd','rot'],
+  blau:['blau','blaue','blauen','blauer','blaus','blao','plau','flau','pflau','lau','bau','bla','blue'], blue:['blue','blew','blu','bloo','glue','clue','flu','blau'],
+  gruen:['gruen','gruene','gruenen','green','kuehn'], green:['green','grin','gruen','grain'],
+  gelb:['gelb','gelbe','gelben','geld','gelp','yellow'], yellow:['yellow','yello','jello','gelb'],
+  lila:['lila','lilla','purple'], purple:['purple','purpel','lila'], orange:['orange','orangen','oranje'],
+  tuerkis:['tuerkis','turkis','cyan'], cyan:['cyan','sian','scion'], pink:['pink','pinke','ping'],
+};
+const FILL = new Set(['fuer','for','team','the','an','to','den','die','das','der','von','vom','at','und','dem','fur','teams','vor']);
+function matchTeam(rest, teams, strict) {
+  const words = translit(rest).split(' ').filter(w => w && !FILL.has(w)).slice(0, 4);
+  if (!words.length) return -1;
+  const scores = teams.map(tm => {
+    const nm = translit(tm.name), nw = Math.max(1, nm.split(' ').length);
+    const cands = [...new Set([words.slice(0, nw).join(' '), words.slice(0, nw + 1).join(' '), words[0]])];
+    const aliases = [nm, ...(ALIAS[nm.replace(/ /g, '')] || [])];
+    let best = 0; for (const a of aliases) for (const c of cands) best = Math.max(best, sim(a, c));
+    return best;
+  });
+  const order = scores.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0]);
+  const [s1, i1] = order[0], s2 = order[1] ? order[1][0] : 0;
+  return s1 >= (strict ? .9 : .6) && s1 - s2 >= .15 ? i1 : -1;
+}
+// strict = Zwischenergebnis (nur bei sehr sicherer Erkennung handeln)
+function parseCmd(raw, teams, strict = false) {
+  const s = ' ' + translit(raw) + ' ';
+  // Einziges Codewort zum Zurücknehmen: „Korrektur“ (englisch „Correction“ / „Correct back“)
+  if (/\b(korrektur|korrekturen|korektur|correction|correctback)\b/.test(s) || /\bcorrect\s*(back|bag|bak|beck|pack)\b/.test(s)) return { fn:'undo' };
+  if (/(seitenwechsel|seiten wechsel|seite wechseln|seiten wechseln|seiten tauschen|change sides?|switch sides?|swap sides?|side change)/.test(s)) return { fn:'sides' };
+  if (/(neues spiel|neu starten|neustart|new game|new match|restart)/.test(s)) return { fn:'reset' };
+  if (/\b(stand|spielstand|punktestand|score)\b/.test(s) && !/\b(punkt|point|tor|goal)\b/.test(s)) return { fn:'stand' };
+  // Darts: ganze Aufnahme („Bull, Triple 20 und eine 3“) – nur bei fertig erkanntem Satz
+  if (game && game.mode === 'darts') { if (strict) return null; const d = parseDarts(raw); return d ? { fn:'darts', darts:d } : null; }
+  const mm = s.match(/\b(punktabzug|abzug|minus|deduct|subtract)\b(.*)/);
+  if (mm) { const i = matchTeam(mm[2], teams, strict); return i >= 0 ? { fn:'minus', i } : null; }
+  // „Punkt Rot“, „Tor Rot“, „Zwei Punkte Rot“, „Dreier Blau“
+  const dm = s.match(/\b(zweier|dreier|two pointer|three pointer)\b(.*)/);
+  if (dm) { const i = matchTeam(dm[2], teams, strict); if (i >= 0) return { fn:'point', i, w:/drei|three/.test(dm[1]) ? 3 : 2 }; }
+  const pm = s.match(/\b(point|points|pointe|pointer|punkt|punkte|boint|poin|pont|paint|pint|joint|tor|tore|toor|goal|korb|basket)\b(.*)/);
+  if (pm) {
+    const i = matchTeam(pm[2], teams, strict);
+    if (i >= 0) { const vor = s.slice(0, pm.index).trim().split(' ').pop(); const w = /^(drei|3|three)$/.test(vor) ? 3 : /^(zwei|zwo|2|two)$/.test(vor) ? 2 : 1; return { fn:'point', i, w }; }
+  }
+  return null;
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const COOLDOWN = 2500;
+let rec = null, listening = false, cooldownUntil = 0, lastAction = 0;
+function heard(x) { $('heard').textContent = x; }
+function runCmd(a, text) {
+  const n = now();
+  if (a.fn === 'point') {
+    if (n < cooldownUntil) { heard(t('cooldown', text)); return; }
+    if (point(a.i, a.w || 1)) { cooldownUntil = n + COOLDOWN; animateCooldown(); }
+  } else if (a.fn === 'darts') {
+    if (n < cooldownUntil) { heard(t('cooldown', text)); return; }
+    if (dartsTurn(a.darts)) { cooldownUntil = n + COOLDOWN; animateCooldown(); }
+  } else {
+    if (n - lastAction < 600) return;
+    if (a.fn === 'undo') correctBack();
+    if (a.fn === 'minus') minus(a.i);
+    if (a.fn === 'sides') sideChange(true);
+    if (a.fn === 'stand') say(standSpeech(), true);
+    if (a.fn === 'reset' && game) { const g = game; newGame(g.teams, rulesOf(g), g.tourMatch); toast(t('newGame'), 1200); SND.set(); }
+  }
+  lastAction = n; heard(t('heard', text));
+}
+function animateCooldown() {
+  const m = $('micBtn');
+  const step = () => { const r = Math.max(0, cooldownUntil - now()) / COOLDOWN; m.style.setProperty('--cd', r); if (r > 0) requestAnimationFrame(step); };
+  step();
+}
+function startRec() {
+  if (!SR || speaking || !listening) return;
+  const r = new SR(); rec = r;
+  r.lang = t('speech'); r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
+  const done = new Set();
+  r.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (done.has(i)) continue;
+      const res = e.results[i]; let a = null, txt = res[0].transcript.trim();
+      for (let k = 0; k < res.length && !a; k++) { a = parseCmd(res[k].transcript, game ? game.teams : [], !res.isFinal); if (a) txt = res[k].transcript.trim(); }
+      if (a) { done.add(i); runCmd(a, txt); continue; }
+      if (res.isFinal && txt) heard(t('unknown', txt));
+    }
+  };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { stopListening(); heard(t('noMic')); } };
+  r.onend = () => { if (rec === r && listening && !speaking) setTimeout(startRec, 120); };
+  try { r.start(); } catch {}
+}
+function startListening() {
+  if (!SR) { heard(t('noSR')); toast('🎤 ✕', 1200); return; }
+  listening = true; $('micBtn').classList.add('on'); heard('…'); startRec();
+}
+function stopListening(silent) {
+  listening = false; $('micBtn').classList.remove('on');
+  try { rec && rec.abort(); } catch {} rec = null;
+  if (!silent) heard('');
+}
+$('micBtn').onclick = () => { audioOn(); listening ? stopListening() : startListening(); };
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && $('game').classList.contains('on')) { lockScreen(true); if (listening) startRec(); }
+});
+
+// ================= Turnier =================
+function roundRobin(n) {
+  const ids = [...Array(n).keys()]; if (n % 2) ids.push(-1);
+  const m = ids.length, out = [];
+  for (let r = 0; r < m - 1; r++) {
+    for (let k = 0; k < m / 2; k++) { const a = ids[k], b = ids[m - 1 - k]; if (a >= 0 && b >= 0) out.push(r % 2 ? { a:b, b:a } : { a, b }); }
+    ids.splice(1, 0, ids.pop());
+  }
+  return out;
+}
+// K.-o.-Baum: Setzpositionen so, dass sich die ersten Lose erst spät treffen (P=8 → 0,7,3,4,1,6,2,5)
+function bracketOrder(P) { let o = [0]; while (o.length < P) { const s = o.length * 2; o = o.flatMap(x => [x, s - 1 - x]); } return o; }
+function koMatches(n) {
+  const seeds = [...Array(n).keys()].sort(() => Math.random() - .5);      // Auslosung
+  const P = 2 ** Math.ceil(Math.log2(n)), R = Math.log2(P), ord = bracketOrder(P), out = [];
+  let prev = [];
+  for (let k = 0; k < P; k += 2) {                                         // 1. Runde, fehlende Plätze = Freilos
+    const a = seeds[ord[k]], b = ord[k + 1] < n ? seeds[ord[k + 1]] : -1;
+    out.push({ stage:'ko', round:0, a, b, res:b < 0 ? { winners:[a], bye:true, pts:[0, 0], last:'' } : null });
+    prev.push(out.length - 1);
+  }
+  let semis = prev;
+  for (let r = 1; r < R; r++) {
+    const cur = [];
+    for (let k = 0; k < prev.length; k += 2) { out.push({ stage:'ko', round:r, a:null, b:null, srcA:{ m:prev[k], k:'W' }, srcB:{ m:prev[k + 1], k:'W' }, res:null }); cur.push(out.length - 1); }
+    if (cur.length === 1) semis = prev;
+    prev = cur;
+  }
+  // Spiel um Platz 3: Verlierer der beiden Halbfinals (nur wenn beide echt gespielt werden)
+  if (P >= 4 && semis.length === 2 && semis.every(i => !out[i].res?.bye)) {
+    const fin = out.pop(); out.push({ stage:'p3', round:R - 1, a:null, b:null, srcA:{ m:semis[0], k:'L' }, srcB:{ m:semis[1], k:'L' }, res:null }); out.push(fin);
+  }
+  return { matches:out, rounds:R };
+}
+function startTour() {
+  if (tour && !confirm(t('confirmEndTour'))) return;
+  const n = cfg.teams.length, format = cfg.tourFormat || 'rr';
+  tour = { format, teams:cfg.teams.map(x => ({ ...x })), rules:rulesOf(cfg), rounds:0, matches:[] };
+  if (format === 'ko') { const k = koMatches(n); tour.matches = k.matches; tour.rounds = k.rounds; }
+  else tour.matches = roundRobin(n).map(m => ({ ...m, stage:'rr', res:null }));
+  resolveTour(); saveAll(); show('tour');
+}
+const matchWinner = m => m.res && m.res.winners.length === 1 ? m.res.winners[0] : null;
+const matchLoser = m => { const w = matchWinner(m); return w == null || m.res.bye ? null : (w === m.a ? m.b : m.a); };
+// Trägt Sieger/Verlierer in die nächsten Runden ein; nach der Gruppenphase Finale + Platz 3 anlegen
+function resolveTour() {
+  for (const m of tour.matches) {
+    for (const side of ['A', 'B']) {
+      const src = m['src' + side]; if (!src) continue;
+      const s = tour.matches[src.m]; const team = src.k === 'W' ? matchWinner(s) : matchLoser(s);
+      m[side.toLowerCase()] = team;
+    }
+  }
+  if (tour.format === 'rrko' && !tour.matches.some(m => m.stage !== 'rr') && tour.matches.every(m => m.res)) {
+    const r = standings();
+    if (r.length >= 4) tour.matches.push({ stage:'p3', a:r[2].i, b:r[3].i, res:null });
+    tour.matches.push({ stage:'final', a:r[0].i, b:r[1].i, res:null });
+  }
+}
+function recordTourResult() {
+  if (!tour || !game || game.tourMatch == null || !game.sieger) return;
+  const m = tour.matches[game.tourMatch];
+  const pts = game.mode === 'darts' ? [...game.saetze] : setBased(game.mode) ? game.teams.map((_, i) => game.satzLog.reduce((s, l) => s + l.punkte[i], 0)) : [...game.punkte];
+  let winners = game.sieger.map(i => game.teams[i].tourIdx), decider = false;
+  if (m.stage !== 'rr' && winners.length > 1) {   // K.-o.-Spiel braucht einen Sieger
+    winners = [confirm(t('decider', tour.teams[m.a].name, tour.teams[m.b].name)) ? m.a : m.b]; decider = true;
+  }
+  m.res = { winners, pts, sets:[...game.saetze], decider,
+    last:(setBased(game.mode) && game.bestOf > 1 ? game.saetze.join(':') : (game.satzLog.length ? game.satzLog[game.satzLog.length - 1].punkte : game.punkte).join(':')) + (decider ? ' *' : '') };
+  game = null; history = []; resolveTour(); saveAll();
+}
+function standings() {
+  const rows = tour.teams.map((tm, i) => ({ i, ...tm, sp:0, s:0, u:0, n:0, plus:0, minus:0, pts:0 }));
+  for (const m of tour.matches) {
+    if (!m.res || m.stage !== 'rr') continue;
+    const A = rows[m.a], B = rows[m.b]; A.sp++; B.sp++;
+    A.plus += m.res.pts[0]; A.minus += m.res.pts[1]; B.plus += m.res.pts[1]; B.minus += m.res.pts[0];
+    if (m.res.winners.length > 1) { A.u++; B.u++; A.pts++; B.pts++; }
+    else { const W = rows[m.res.winners[0]], L = W === A ? B : A; W.s++; W.pts += 2; L.n++; }
+  }
+  return rows.sort((x, y) => y.pts - x.pts || (y.plus - y.minus) - (x.plus - x.minus) || y.plus - x.plus);
+}
+function renderTour() {
+  applyI18n();
+  if (!tour) { show('setup'); return; }
+  const r = { ...DEFAULT_RULES, ...tour.rules };
+  const regel = r.mode === 'zeit' ? t('timeMode', r.minuten) : r.mode === 'perioden' ? `${r.perioden} × ${r.periodeMin} min`
+    : r.mode === 'darts' ? `Darts ${r.dartStart}` : r.mode === 'tennis' ? `Tennis · ${t('firstTo', Math.ceil(r.bestOf / 2))}`
+    : `${t('upTo', r.ziel, r.zwei)} · ${t('firstTo', Math.ceil(r.bestOf / 2))}`;
+  $('tourRules').textContent = `${t('fmt_' + (tour.format || 'rr'))} · ${regel}`;
+  // Tabelle nur, wenn es eine Gruppenphase gibt
+  const hasRR = tour.matches.some(m => m.stage === 'rr');
+  $('standings').closest('.card').hidden = !hasRR;
+  const rows = standings(), c = t('cols');
+  if (hasRR) $('standings').innerHTML = `<tr>${c.map(h => `<th>${h}</th>`).join('')}</tr>` + rows.map((x, k) =>
+    `<tr><td>${k + 1}</td><td>${teamMark(x, 22)} ${esc(x.name)}</td><td>${x.sp}</td><td>${x.s}</td><td>${x.u}</td><td>${x.n}</td><td>${x.plus - x.minus > 0 ? '+' : ''}${x.plus - x.minus}</td><td><b>${x.pts}</b></td></tr>`).join('');
+  // Sieger / Podest
+  const fin = tour.matches.find(m => m.stage === 'final' || (m.stage === 'ko' && m.round === tour.rounds - 1));
+  const p3 = tour.matches.find(m => m.stage === 'p3');
+  let podium = '';
+  if ((tour.format || 'rr') === 'rr') { if (tour.matches.every(m => m.res)) podium = `<div class="champ">${esc(t('champ', rows[0].name))}</div>`; }
+  else if (fin && matchWinner(fin) != null) {
+    const nm = i => i == null ? '–' : esc(tour.teams[i].name);
+    podium = `<div class="champ">${esc(t('champ', tour.teams[matchWinner(fin)].name))}</div>
+      <p class="hint" style="text-align:center">🥈 ${nm(matchLoser(fin))}${p3 && matchWinner(p3) != null ? ` · 🥉 ${nm(matchWinner(p3))}` : ''}</p>`;
+  }
+  $('champ').innerHTML = podium;
+  // Spiele nach Runden gruppiert
+  const list = $('matchList'); list.innerHTML = '';
+  let lastHead = '';
+  const sw = c => `<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c}"></span>`;
+  tour.matches.forEach((m, k) => {
+    const head = stageLabel(m);
+    if (head !== lastHead) { const h = document.createElement('h2'); h.textContent = head; h.style.marginTop = k ? '16px' : '0'; list.appendChild(h); lastHead = head; }
+    const A = m.a != null && m.a >= 0 ? tour.teams[m.a] : null, B = m.b != null && m.b >= 0 ? tour.teams[m.b] : null;
+    const nameA = A ? `${teamMark(A)} ${esc(A.name)}` : `<span style="color:var(--mut)">${t('tbd')}</span>`;
+    const nameB = B ? `${esc(B.name)} ${teamMark(B)}` : `<span style="color:var(--mut)">${m.b === -1 ? t('bye') : t('tbd')}</span>`;
+    const div = document.createElement('div'); div.className = 'match';
+    const wi = matchWinner(m);
+    div.innerHTML = `<span><span style="${wi === m.a && m.res ? 'font-weight:800' : ''}">${nameA}</span> <span style="color:var(--mut)">${t('vs')}</span> <span style="${wi === m.b && m.res ? 'font-weight:800' : ''}">${nameB}</span></span>`;
+    if (m.res) { const s = document.createElement('span'); s.className = 'res'; s.textContent = m.res.bye ? '→' : m.res.winners.length > 1 ? `${m.res.last} (${t('draws')})` : m.res.last; div.appendChild(s); }
+    else if (A && B) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = t('play');
+      b.onclick = () => { audioOn(); newGame([{ ...A, tourIdx:m.a }, { ...B, tourIdx:m.b }], tour.rules, k); }; div.appendChild(b); }
+    list.appendChild(div);
+  });
+  if (tour.matches.some(m => m.res && m.res.decider)) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = t('deciderNote'); list.appendChild(p); }
+}
+function stageLabel(m) {
+  if (m.stage === 'rr') return t('groupStage');
+  if (m.stage === 'p3') return t('third');
+  if (m.stage === 'final') return t('final');
+  const left = 2 ** (tour.rounds - m.round);   // Teams in dieser Runde
+  return left === 2 ? t('final') : left === 4 ? t('semi') : left === 8 ? t('quarter') : left === 16 ? t('r16') : t('roundN', m.round + 1);
+}
+$('tourBack').onclick = () => show('setup');
+$('tourEnd').onclick = () => { if (confirm(t('confirmEndTour'))) { tour = null; saveAll(); show('setup'); } };
+
+// ================= Start =================
+window.__sots = { resultImage, gameAsRecord, parseCmd, parseDarts, dartsTurn, checkout, tennisLabel, endPeriode, matchTeam, point, minus, correctBack, newGame, finishTime, startTour, recordTourResult,
+  get game() { return game; }, get tour() { return tour; }, get cfg() { return cfg; }, setElapsed(ms) { game.elapsed = ms; game.runStart = now(); } };
+if (DISPLAY) {
+  // Reines Anzeige-Fenster: liest den Spielstand, den das Hauptfenster speichert
+  document.body.classList.add('display'); document.title = 'Shout-out-to-Score – Anzeige';
+  const sync = () => {
+    game = LS.get('game', null); const c = LS.get('cfg', null); if (c) cfg = c;
+    applyI18n(); renderGame();
+    if (game && game.sieger) showWin(); else $('winOverlay').classList.remove('show');
+  };
+  addEventListener('storage', e => { if (!e.key || e.key === 'sots-game' || e.key === 'sots-cfg') sync(); });
+  show('game'); sync();
+} else {
+  const v = LS.get('view', 'setup');
+  show(v === 'game' && game ? 'game' : v === 'tour' && tour ? 'tour' : v === 'stats' ? 'stats' : 'setup');
+  if (game && game.sieger && $('game').classList.contains('on')) showWin();
+}
+})();
+</script>
+</body>
+</html>
