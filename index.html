@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0b0e17">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ShoutScore">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Shout-out-to-Score</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -25,6 +28,7 @@
   #setup { overflow:auto; }
   .wrap { width:100%; max-width:640px; margin:0 auto; padding:20px 16px 40px; }
   .hero { display:flex; gap:14px; align-items:center; margin:8px 0 18px; }
+  img.logo { object-fit:cover; }
   .logo { width:56px; height:56px; border-radius:18px; display:grid; place-items:center; font-size:28px;
     background:linear-gradient(135deg,var(--acc),var(--acc2)); box-shadow:0 8px 30px rgba(111,240,192,.25); }
   h1 { margin:0; font-size:26px; font-weight:900; letter-spacing:-.02em; }
@@ -36,7 +40,21 @@
   .chip.on { background:linear-gradient(135deg,var(--acc),var(--acc2)); color:#0b0e17; border-color:transparent; }
   .chip .x { margin-left:8px; opacity:.6; }
   .team-row { display:flex; gap:10px; align-items:center; margin-bottom:8px; }
-  [hidden] { display:none !important; }   /* „versteckt“ muss auch Zeilen mit display:flex wirklich ausblenden */
+  [hidden] { display:none !important; }
+  /* Nichts darf über den Bildschirmrand ragen: Auswahlfelder schrumpfen, Text bricht um */
+  .row > span:first-child { flex:1 1 auto; min-width:0; }
+  .row select { flex:0 1 auto; min-width:0; max-width:62%; text-overflow:ellipsis; }
+  .wrap, .card { min-width:0; max-width:100%; }
+  html, body { overflow-x:hidden; }   /* „versteckt“ muss auch Zeilen mit display:flex wirklich ausblenden */
+  details.fold > summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center;
+    font-size:13px; text-transform:uppercase; letter-spacing:.12em; color:var(--mut); font-weight:600; }
+  details.fold > summary::-webkit-details-marker { display:none; }
+  details.fold > summary .chev { font-size:18px; transition:transform .2s; }
+  details.fold[open] > summary { margin-bottom:10px; }
+  details.fold[open] > summary .chev { transform:rotate(180deg); }
+  .ios-steps { padding-left:22px; line-height:1.6; font-size:17px; }
+  .ios-steps li { margin:8px 0; }
+  .ios-share { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:8px; background:#2f7bff; color:#fff; font-weight:900; }
   #rulesBox { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); animation:aufklappen .2s ease; }
   @keyframes aufklappen { from { opacity:0; transform:translateY(-6px); } }
   .rules-title { margin:0 0 4px; font-size:18px; font-weight:800; }
@@ -78,7 +96,9 @@
     background:rgba(255,255,255,.06); border:1px solid var(--line); }
   .clock.warn { color:#ff5470; border-color:#ff5470; animation:puls 1s infinite; }
   .meta { flex:1; text-align:right; font-size:13px; color:var(--mut); }
-  @media (max-width:480px) { .brand { font-size:0; } .brand::first-letter { font-size:22px; } }
+  .brand { display:flex; align-items:center; gap:8px; }
+  .brand-ic { width:28px; height:28px; border-radius:8px; }
+  @media (max-width:480px) { .brand-txt { display:none; } }
   .sub { text-align:center; font-size:13px; color:var(--mut); min-height:18px; padding:0 12px; }
   .tiles { flex:1; display:grid; gap:10px; padding:8px 10px; min-height:0; }
   .tile { --c:#ff3b5c; position:relative; border-radius:28px; display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -160,7 +180,7 @@
 <section id="setup" class="view">
   <div class="wrap">
     <header class="hero">
-      <div class="logo">📣</div>
+      <img class="logo" src="icon-192.png" alt="">
       <div><h1>Shout-out-to-Score</h1><p data-t="tagline"></p></div>
     </header>
     <button id="resumeBtn" class="btn primary wide" hidden data-t="resume"></button>
@@ -211,28 +231,47 @@
       <p class="hint" data-t="teamHint"></p>
     </div>
 
-    <div class="card">
-      <h2 data-t="options"></h2>
-      <div class="row"><span data-t="language"></span><select id="inLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
-      <label class="row"><span data-t="sounds"></span><input type="checkbox" id="inSound" class="switch"></label>
-      <label class="row"><span data-t="voice"></span><input type="checkbox" id="inVoice" class="switch"></label>
-      <div class="cmds" id="cmdHelp"></div>
-    </div>
-
     <button class="btn primary wide" id="startGame" data-t="startGame"></button>
-    <div class="card">
-      <h2 data-t="tour"></h2>
+    <!-- Turnier: zugeklappt, öffnen per Antippen -->
+    <details class="card fold" id="tourBox">
+      <summary><span data-t="tour"></span><span class="chev">▾</span></summary>
       <div class="row"><span data-t="tourFormat"></span>
         <select id="inTourFormat"><option value="rr" data-t="fmt_rr"></option><option value="rrko" data-t="fmt_rrko"></option><option value="ko" data-t="fmt_ko"></option></select></div>
       <p class="hint" id="tourFormatHint"></p>
       <button class="btn wide" id="startTour" data-t="startTour"></button>
-    </div>
+    </details>
     <button class="btn wide" id="openStats" data-t="statsBtn"></button>
     <button class="btn wide" id="openDisplay" data-t="displayBtn"></button>
     <button class="btn wide" id="installBtn" hidden data-t="installBtn"></button>
+    <button class="btn wide" id="iosInstallBtn" hidden data-t="iosInstallBtn"></button>
     <p class="hint" data-t="displayHint"></p>
+
+    <!-- Optionen: zugeklappt, öffnen per Antippen -->
+    <details class="card fold" id="optionsBox">
+      <summary><span data-t="options"></span><span class="chev">▾</span></summary>
+      <div class="row"><span data-t="language"></span><select id="inLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
+      <label class="row"><span data-t="sounds"></span><input type="checkbox" id="inSound" class="switch"></label>
+      <label class="row"><span data-t="voice"></span><input type="checkbox" id="inVoice" class="switch"></label>
+      <h2 style="margin-top:14px" data-t="cmdTitle"></h2>
+      <div class="cmds" id="cmdHelp"></div>
+    </details>
   </div>
 </section>
+
+<!-- Anleitung: Installation auf dem iPhone (Safari bietet keinen automatischen Installieren-Knopf) -->
+<div class="overlay" id="iosOverlay">
+  <div class="wincard" style="text-align:left">
+    <div class="wintitle" style="font-size:24px" data-t="iosTitle"></div>
+    <ol class="ios-steps">
+      <li data-t="iosStep1"></li>
+      <li><span data-t="iosStep2"></span> <span class="ios-share">⬆︎</span></li>
+      <li data-t="iosStep3"></li>
+      <li data-t="iosStep4"></li>
+    </ol>
+    <p class="hint" data-t="iosNote"></p>
+    <button class="btn primary wide" id="iosClose">OK</button>
+  </div>
+</div>
 
 <!-- ================= VERLAUF ================= -->
 <section id="stats" class="view">
@@ -248,7 +287,7 @@
 <!-- ================= SPIEL ================= -->
 <section id="game" class="view">
   <header class="top">
-    <div class="brand">📣 Shout-out-to-Score</div>
+    <div class="brand"><img src="icon-192.png" alt="" class="brand-ic"><span class="brand-txt">Shout-out-to-Score</span></div>
     <div class="clock" id="clock">00:00</div>
     <div class="meta"><span id="meta"></span><button class="hdrbtn" id="displayBtn" title="Zweiter Bildschirm">🖥</button></div>
   </header>
@@ -351,13 +390,19 @@ const I18N = {
     overtime:'Verlängerung', periodEnd:n => `Ende ${n}`, tie:'Gleichstand', gameTo:n => `Spiel ${n}`, games:'Spiele',
     legWon:n => `Leg für ${n}`, bust:'Überworfen!', rest:'Rest', turn:'🎯 Am Wurf', avg:a => `Ø ${a}`, finish:f => `Finish: ${f}`,
     dartPrompt:n => `Punkte für ${n} (Summe der 3 Darts):`, plus2:'+2', plus3:'+3',
-    tourFormat:'Turniermodus', fmt_rr:'Jeder gegen jeden', fmt_rrko:'Gruppe + Finale & Platz 3', fmt_ko:'K.-o.-System (mit Spiel um Platz 3)',
+    tourFormat:'Turniermodus', fmt_rr:'Jeder gegen jeden', fmt_rrko:'Gruppe + Finale', fmt_ko:'K.-o.-System',
     fmtHint:{ rr:'Alle spielen gegeneinander, die Tabelle entscheidet (Sieg 2, Unentschieden 1 Punkt).',
       rrko:'Erst jeder gegen jeden, dann Finale (1. gegen 2.) und Spiel um Platz 3 (3. gegen 4.).',
       ko:'Paarungen werden ausgelost. Gewinner spielen gegen Gewinner bis zum Finale, die Verlierer der Halbfinals um Platz 3. Fehlende Plätze werden zu Freilosen.' },
     groupStage:'Gruppenspiele', third:'Spiel um Platz 3', final:'Finale', semi:'Halbfinale', quarter:'Viertelfinale', r16:'Achtelfinale', roundN:n => `Runde ${n}`,
     tbd:'offen', bye:'Freilos', decider:(a, b) => `Unentschieden – Entscheidungsschießen:\nOK = ${a} gewinnt, Abbrechen = ${b} gewinnt`,
     deciderNote:'* nach Entscheidungsschießen',
+    cmdTitle:'Sprachbefehle', iosInstallBtn:'📲 Auf dem iPhone installieren', iosTitle:'📲 App aufs iPhone holen',
+    iosStep1:'Diese Seite in Safari öffnen (nicht in WhatsApp oder einer anderen App).',
+    iosStep2:'Unten in der Leiste auf das Teilen-Symbol tippen:',
+    iosStep3:'Etwas nach unten wischen und „Zum Home-Bildschirm“ wählen.',
+    iosStep4:'Oben rechts auf „Hinzufügen“ tippen – fertig, das Symbol liegt auf dem Home-Bildschirm.',
+    iosNote:'Apple zeigt dafür keinen eigenen Installieren-Knopf an, deshalb geht es nur über das Teilen-Menü. Ab iOS 16.4 klappt das auch in Chrome (Teilen-Symbol oben rechts).',
     ownRules:'⚙ Eigene Regeln', pickHint:'Tippe auf eine Sportart, um ihre Regeln einzustellen.',
     pickHintSel:n => `Gewählt: ${n} – nochmal antippen, um die Regeln einzustellen.`, rulesFor:n => `Regeln: ${n}`,
     periodMinN:n => n === 2 ? 'Minuten pro Halbzeit' : n === 3 ? 'Minuten pro Drittel' : n === 4 ? 'Minuten pro Viertel' : 'Minuten pro Abschnitt',
@@ -411,13 +456,19 @@ const I18N = {
     overtime:'Overtime', periodEnd:n => `End of ${n}`, tie:'Tied', gameTo:n => `Game ${n}`, games:'Games',
     legWon:n => `Leg to ${n}`, bust:'Bust!', rest:'Left', turn:'🎯 To throw', avg:a => `avg ${a}`, finish:f => `Checkout: ${f}`,
     dartPrompt:n => `Score for ${n} (total of 3 darts):`, plus2:'+2', plus3:'+3',
-    tourFormat:'Format', fmt_rr:'Round robin', fmt_rrko:'Group + final & 3rd place', fmt_ko:'Knockout (with 3rd place match)',
+    tourFormat:'Format', fmt_rr:'Round robin', fmt_rrko:'Group + final', fmt_ko:'Knockout',
     fmtHint:{ rr:'Everyone plays everyone, the table decides (win 2, draw 1 point).',
       rrko:'Round robin first, then a final (1st vs 2nd) and a 3rd place match (3rd vs 4th).',
       ko:'Random draw. Winners play winners up to the final, semi-final losers play for 3rd place. Missing spots become byes.' },
     groupStage:'Group stage', third:'3rd place match', final:'Final', semi:'Semi-finals', quarter:'Quarter-finals', r16:'Round of 16', roundN:n => `Round ${n}`,
     tbd:'tbd', bye:'bye', decider:(a, b) => `Draw – shoot-out:\nOK = ${a} wins, Cancel = ${b} wins`,
     deciderNote:'* after shoot-out',
+    cmdTitle:'Voice commands', iosInstallBtn:'📲 Install on iPhone', iosTitle:'📲 Add the app to your iPhone',
+    iosStep1:'Open this page in Safari (not inside WhatsApp or another app).',
+    iosStep2:'Tap the Share icon in the toolbar:',
+    iosStep3:'Scroll down and choose “Add to Home Screen”.',
+    iosStep4:'Tap “Add” in the top right – done, the icon is on your home screen.',
+    iosNote:'Apple shows no install button of its own, so it only works via the Share menu. From iOS 16.4 this also works in Chrome (Share icon top right).',
     ownRules:'⚙ Custom rules', pickHint:'Tap a sport to set its rules.',
     pickHintSel:n => `Selected: ${n} – tap again to set its rules.`, rulesFor:n => `Rules: ${n}`,
     periodMinN:n => n === 2 ? 'Minutes per half' : n === 3 ? 'Minutes per period' : n === 4 ? 'Minutes per quarter' : 'Minutes per period',
@@ -616,6 +667,7 @@ function renderSetup() {
   $('inTourFormat').value = cfg.tourFormat || 'rr';
   $('tourFormatHint').textContent = t('fmtHint')[cfg.tourFormat || 'rr'];
   $('installBtn').hidden = !installEvt;
+  $('iosInstallBtn').hidden = !(IS_IOS && !IS_STANDALONE);
   $('inMode').value = cfg.mode;
   // Nur die Regeln zeigen, die zur gewählten Sportart gehören
   const ALL_ROWS = ['rowMode','rowPerioden','rowPerMin','rowUhr','rowWerte','rowVerl','rowGolden','rowDartStart','rowDouble','rowDarts','rowZiel','rowZwei','rowSaetze','rowServe','rowZeit'];
@@ -697,6 +749,11 @@ $('openDisplay').onclick = openDisplay;
 $('displayBtn').onclick = openDisplay;
 // App-Installation (Chrome/Edge/Android bieten das an, sobald die Seite über https oder localhost läuft)
 let installEvt = null;
+// iPhone/iPad: kein automatischer Installieren-Knopf → eigene Anleitung (iPad meldet sich teils als Mac mit Touch)
+const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+$('iosInstallBtn').onclick = () => $('iosOverlay').classList.add('show');
+$('iosClose').onclick = () => $('iosOverlay').classList.remove('show');
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if ($('setup').classList.contains('on')) renderSetup(); });
 $('installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; renderSetup(); };
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1060,7 +1117,11 @@ async function resultImage(r) {
   const F = (w, px) => `${w} ${px}px Outfit, system-ui, sans-serif`;
   const g = x.createLinearGradient(0, 0, S, S); g.addColorStop(0, '#1d2547'); g.addColorStop(1, '#0b0e17'); x.fillStyle = g; x.fillRect(0, 0, S, S);
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  x.fillStyle = '#6ff0c0'; x.font = F(800, 34); x.fillText('📣 Shout-out-to-Score', S / 2, 80);
+  // Kopfzeile: App-Symbol + Name
+  x.fillStyle = '#6ff0c0'; x.font = F(800, 34);
+  const brand = 'Shout-out-to-Score', bw = x.measureText(brand).width, icon = await loadImg('icon-192.png');
+  if (icon) { x.save(); rrect(0, x, S / 2 - bw / 2 - 30, 48, 44, 44, 11); x.clip(); x.drawImage(icon, S / 2 - bw / 2 - 30, 48, 44, 44); x.restore(); }
+  x.fillText(brand, S / 2 + (icon ? 30 : 0), 80);
   x.fillStyle = '#fff'; x.font = F(900, 58); x.fillText(r.title || '', S / 2, 160);
   x.fillStyle = '#8c94aa'; x.font = F(600, 30);
   x.fillText(new Date(r.date || now()).toLocaleString(cfg.lang === 'de' ? 'de-DE' : 'en-GB', { dateStyle:'medium', timeStyle:'short' }) + ' · ' + fmt(r.dauer || 0), S / 2, 210);

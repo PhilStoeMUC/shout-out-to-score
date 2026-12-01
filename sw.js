@@ -1,6 +1,6 @@
 ﻿// Offline-Speicher für Shout-out-to-Score.
 // Bei jeder neuen App-Version VERSION hochzählen, damit Geräte die neue Fassung laden.
-const VERSION = 'sots-v3';
+const VERSION = 'sots-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
