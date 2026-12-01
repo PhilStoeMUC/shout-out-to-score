@@ -1,0 +1,18 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "$room.matches(/^[A-Z0-9]{6}$/)",
+        ".write": "$room.matches(/^[A-Z0-9]{6}$/)",
+        ".validate": "newData.hasChildren(['data', 'by', 'at']) || !newData.exists()",
+        "data": { ".validate": "newData.isString() && newData.val().length < 400000" },
+        "by":   { ".validate": "newData.isString() && newData.val().length < 40" },
+        "at":   { ".validate": "newData.isNumber()" },
+        "mic":  { ".validate": "newData.isString() && newData.val().length < 40" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

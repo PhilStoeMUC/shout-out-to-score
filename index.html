@@ -382,6 +382,7 @@ const I18N = {
     teamHint:'Sprachbefehl: „Punkt“ (oder „Point“) + Teamname. Kurze, unterschiedlich klingende Namen funktionieren am besten.',
     rules:'Regeln', modePoints:'Zielpunkte', modeTime:'Auf Zeit (Arcade)', target:'Punkte zum Sieg', twoLead:'2 Punkte Vorsprung nötig',
     sets:'Sätze', minutes:'Spielzeit (Minuten)', savePreset:'☆ Als eigenen Modus speichern', options:'Optionen', language:'Sprache',
+    serveScore:(n, a, b) => `Aufschlag ${n}: ${a} : ${b}`,
     logoStyle:'Team-Logo im Spiel', logoSide:'neben der Punktzahl', logoBg:'als Hintergrund mit Farbrand',
     sounds:'Signaltöne', voice:'Sprachansagen', startGame:'Spiel starten', startTour:'🏆 Turnier starten',
     presetName:'Name für den eigenen Modus:', delPreset:n => `Eigenen Modus „${n}“ entfernen?`,
@@ -458,6 +459,7 @@ const I18N = {
     teamHint:'Voice command: “Point” + team name. Short, distinct names work best.',
     rules:'Rules', modePoints:'Target score', modeTime:'Timed (arcade)', target:'Points to win', twoLead:'Win by 2',
     sets:'Sets', minutes:'Game time (minutes)', savePreset:'☆ Save as custom mode', options:'Options', language:'Language',
+    serveScore:(n, a, b) => `${n} serving: ${a} : ${b}`,
     logoStyle:'Team logo in game', logoSide:'next to the score', logoBg:'as background with colour frame',
     sounds:'Sound signals', voice:'Voice announcements', startGame:'Start game', startTour:'🏆 Start tournament',
     presetName:'Name for your custom mode:', delPreset:n => `Remove custom mode “${n}”?`,
@@ -631,9 +633,21 @@ const later = (ms, fn) => setTimeout(fn, ms);
 // Optionale Sprachansage (Standard: aus)
 let speaking = false;
 // Spielstand als Sprechtext
-const scoreSpeech = () => game.mode === 'tennis' ? `${tennisLabel(0)} ${t('to')} ${tennisLabel(1)}. ${t('games')} ${game.tennis.games.join(` ${t('to')} `)}`
-  : game.mode === 'darts' ? game.teams.map((tm, i) => `${tm.name} ${game.darts.rest[i]}`).join(', ')
-  : game.teams.length === 2 ? game.punkte.join(` ${t('to')} `) : game.teams.map((tm, i) => `${tm.name} ${game.punkte[i]}`).join(', ');
+// Reihenfolge für Ansagen: wer Aufschlag hat, wird zuerst genannt (Tischtennis, Tennis, Badminton …)
+const sprechReihe = () => { const s = typeof server === 'function' ? server() : -1; return s >= 0 ? [s, 1 - s] : [0, 1]; };
+const scoreSpeech = () => {
+  const [a, b] = sprechReihe(), to = ` ${t('to')} `;
+  if (game.mode === 'tennis') { const g = game.tennis.games; return `${tennisLabel(a)}${to}${tennisLabel(b)}. ${t('games')} ${g[a]}${to}${g[b]}`; }
+  if (game.mode === 'darts') return game.teams.map((tm, i) => `${tm.name} ${game.darts.rest[i]}`).join(', ');
+  if (game.teams.length === 2) return `${game.punkte[a]}${to}${game.punkte[b]}`;
+  return game.teams.map((tm, i) => `${tm.name} ${game.punkte[i]}`).join(', ');
+};
+// Kurze Anzeige „Aufschlag Rot · 7 : 5“ (Aufschläger zuerst)
+const serveScoreLine = () => {
+  const s = server(); if (s < 0) return '';
+  const o = 1 - s, sc = game.mode === 'tennis' ? [tennisLabel(s), tennisLabel(o)] : [game.punkte[s], game.punkte[o]];
+  return `🏓 ${t('serveScore', game.teams[s].name, sc[0], sc[1])}`;
+};
 const standSpeech = () => setBased(game.mode) && game.bestOf > 1
   ? `${t('set', game.satzLog.length + 1)}. ${scoreSpeech()}. ${t('setsWord')} ${game.saetze.join(` ${t('to')} `)}.`
   : game.mode === 'zeit' ? `${scoreSpeech()}. ${t('remaining')} ${fmt(total() - elapsed()).replace(':', ' ' + t('minShort') + ' ')}` : scoreSpeech();
@@ -1432,7 +1446,7 @@ function renderGame() {
     : game.mode === 'darts' ? `Leg ${setNr} · ${game.dartStart}${game.doubleOut ? ' · Double-Out' : ''}`
     : `${t('set', setNr)} · ${t('upTo', zielNow(), game.zwei)}${game.cap ? ' · max ' + game.cap : ''}`;
   $('sub').textContent = game.mode === 'punkte' || game.mode === 'tennis' || game.mode === 'darts'
-    ? [game.bestOf > 1 ? t('firstTo', need()) : '', log].filter(Boolean).join(' · ') : '';
+    ? [serveScoreLine(), game.bestOf > 1 ? t('firstTo', need()) : '', log].filter(Boolean).join(' · ') : '';
   $('pauseIcon').innerHTML = game.running || game.sieger ? '<path d="M9 5v14M15 5v14"/>' : '<path d="M7 4l13 8-13 8z"/>';
   $('sideBtn').hidden = game.teams.length !== 2;
   const sv = server();
