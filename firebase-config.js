@@ -11,7 +11,15 @@
 //
 // Solange hier null steht, ist das gemeinsame Spiel aus und die App zeigt „noch nicht eingerichtet“.
 
-window.FIREBASE_CONFIG = null;
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAr7ebxQ9IN-rYTC-QU2R95sJmWVqarsDY",
+  authDomain: "tischtennis-2846b.firebaseapp.com",
+  databaseURL: "https://tischtennis-2846b-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "tischtennis-2846b",
+  storageBucket: "tischtennis-2846b.firebasestorage.app",
+  messagingSenderId: "493509566670",
+  appId: "1:493509566670:web:b5334264122911e44df09f"
+};
 
 // Beispiel, wie es danach aussieht (Werte sind Platzhalter):
 // window.FIREBASE_CONFIG = {
