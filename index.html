@@ -165,6 +165,12 @@
   .hist .det { display:none; padding-top:8px; color:var(--mut); font-size:14px; }
   .hist.open .det { display:block; }
   .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-weight:800; color:#fff; margin-right:4px; }
+  .hdrbtn.live { background:linear-gradient(135deg,var(--acc),var(--acc2)); color:#0b0e17; font-weight:800; border-color:transparent; }
+  .room-code { font-size:52px; font-weight:900; letter-spacing:.12em; margin:10px 0; font-variant-numeric:tabular-nums;
+    background:linear-gradient(135deg,var(--acc),var(--acc2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .backbtn { display:none; border:1px solid var(--line); background:rgba(255,255,255,.08); border-radius:12px; padding:8px 12px; font-weight:800; cursor:pointer; font-size:15px; }
+  body.display .backbtn { display:inline-block; position:fixed; top:max(10px, env(safe-area-inset-top)); left:12px; z-index:20; background:#1b2236; }
+  body.display .brand { padding-left:110px; }
   body.display .dock, body.display #serveRow, body.display .hdrbtn, body.display .wincard .btn { display:none !important; }
   body.display .tile { cursor:default; }
   .textra { font-weight:700; font-size:clamp(13px, calc(var(--fs) * .11), 26px); opacity:.92; text-align:center; max-width:92%; }
@@ -240,6 +246,7 @@
       <p class="hint" id="tourFormatHint"></p>
       <button class="btn wide" id="startTour" data-t="startTour"></button>
     </details>
+    <button class="btn wide" id="joinRoomBtn" data-t="joinRoom"></button>
     <button class="btn wide" id="openStats" data-t="statsBtn"></button>
     <button class="btn wide" id="openDisplay" data-t="displayBtn"></button>
     <button class="btn wide" id="installBtn" hidden data-t="installBtn"></button>
@@ -257,6 +264,19 @@
     </details>
   </div>
 </section>
+
+<!-- Gemeinsames Spiel: Raum-Code anzeigen und teilen -->
+<div class="overlay" id="roomOverlay">
+  <div class="wincard">
+    <div class="wintitle" style="font-size:24px" data-t="roomTitle"></div>
+    <div class="room-code" id="roomCode"></div>
+    <p class="winline" id="roomInfo"></p>
+    <p class="hint" id="roomLinkTxt" style="word-break:break-all"></p>
+    <button class="btn primary wide" id="roomShare" data-t="roomShareBtn"></button>
+    <button class="btn wide" id="roomLeave" data-t="roomLeaveBtn"></button>
+    <button class="btn wide" id="roomClose">OK</button>
+  </div>
+</div>
 
 <!-- Anleitung: Installation auf dem iPhone (Safari bietet keinen automatischen Installieren-Knopf) -->
 <div class="overlay" id="iosOverlay">
@@ -287,9 +307,9 @@
 <!-- ================= SPIEL ================= -->
 <section id="game" class="view">
   <header class="top">
-    <div class="brand"><img src="icon-192.png" alt="" class="brand-ic"><span class="brand-txt">Shout-out-to-Score</span></div>
+    <div class="brand"><button class="backbtn" id="displayBack" data-t="back"></button><img src="icon-192.png" alt="" class="brand-ic"><span class="brand-txt">Shout-out-to-Score</span></div>
     <div class="clock" id="clock">00:00</div>
-    <div class="meta"><span id="meta"></span><button class="hdrbtn" id="displayBtn" title="Zweiter Bildschirm">🖥</button></div>
+    <div class="meta"><span id="meta"></span><button class="hdrbtn" id="roomBtn" title="Spiel teilen">📡</button><button class="hdrbtn" id="displayBtn" title="Zweiter Bildschirm">🖥</button></div>
   </header>
   <div class="sub" id="sub"></div>
   <div class="sub" id="serveRow"><button class="chipbtn" id="serveSwap"></button></div>
@@ -332,6 +352,7 @@
   </div>
 </section>
 
+<script src="firebase-config.js"></script>
 <script>
 (() => {
 'use strict';
@@ -377,7 +398,8 @@ const I18N = {
     serveRule:'Aufschlag-Wechsel', serveTwo:'alle 2 Punkte (Tischtennis)', serveRally:'Gewinner des Ballwechsels', serveOff:'keine Anzeige',
     serve:'Aufschlag', serveSwap:n => `🏓 Aufschlag: ${n} – tippen zum Tauschen`, serveChange:n => `Aufschlag ${n}`,
     statsBtn:'📊 Verlauf & Statistik', displayBtn:'🖥 Zweiten Bildschirm öffnen', installBtn:'📲 Als App installieren',
-    displayHint:'Zweiter Bildschirm: öffnet ein reines Anzeige-Fenster, z. B. für Beamer, Fernseher (HDMI) oder per „Tab streamen“ auf einen Chromecast.',
+    displayHint:'Zweiter Bildschirm (für Laptop/PC): öffnet ein zusätzliches Fenster nur mit dem großen Spielstand. Dieses Fenster auf einen Fernseher oder Beamer (HDMI) ziehen – gezählt wird weiter im Hauptfenster. Mit „← Zurück“ schließt du die Anzeige wieder.',
+    back:'← Zurück',
     statsTitle:'Verlauf', statsSub:'Die letzten Spiele auf diesem Gerät', teamStats:'Teams', lastGames:'Letzte Spiele',
     statCols:['Team','Spiele','Siege','Quote','Beste Serie'], clearStats:'Verlauf löschen', confirmClear:'Den ganzen Verlauf löschen? Das kann nicht rückgängig gemacht werden.',
     noGames:'Noch keine Spiele beendet.', streak:(n, k) => `Längste Serie: ${n} mit ${k} Punkten in Folge`, waiting:'Warte auf ein Spiel …<br>Starte das Spiel auf dem Hauptgerät.',
@@ -397,6 +419,12 @@ const I18N = {
     groupStage:'Gruppenspiele', third:'Spiel um Platz 3', final:'Finale', semi:'Halbfinale', quarter:'Viertelfinale', r16:'Achtelfinale', roundN:n => `Runde ${n}`,
     tbd:'offen', bye:'Freilos', decider:(a, b) => `Unentschieden – Entscheidungsschießen:\nOK = ${a} gewinnt, Abbrechen = ${b} gewinnt`,
     deciderNote:'* nach Entscheidungsschießen',
+    joinRoom:'🔗 Geteiltem Spiel beitreten', roomTitle:'📡 Gemeinsames Spiel', roomShareBtn:'📤 Code/Link an Gegner schicken', roomLeaveBtn:'Verbindung trennen',
+    roomInfo:'Dein Gegner tippt in der App auf „Geteiltem Spiel beitreten“ und gibt diesen Code ein – oder öffnet einfach den Link. Danach sehen beide Handys denselben Spielstand.',
+    roomAsk:'Code des geteilten Spiels (6 Zeichen):', roomBadCode:'Der Code muss 6 Zeichen haben.', roomNotFound:c => `Kein Spiel mit dem Code ${c} gefunden.`,
+    roomLeft:'Verbindung getrennt', roomShareText:c => `Komm in mein Spiel bei Shout-out-to-Score – Code ${c}:`, copied:'Link kopiert', copyManual:'Link kopieren:',
+    micOther:'🎤 Das Mikrofon läuft jetzt auf dem anderen Handy', syncErr:'Verbindung zum gemeinsamen Spiel gestört.',
+    syncNoCfg:'Das gemeinsame Spiel ist noch nicht eingerichtet: Es fehlt der Firebase-Zugang in der Datei firebase-config.js.',
     cmdTitle:'Sprachbefehle', iosInstallBtn:'📲 Auf dem iPhone installieren', iosTitle:'📲 App aufs iPhone holen',
     iosStep1:'Diese Seite in Safari öffnen (nicht in WhatsApp oder einer anderen App).',
     iosStep2:'Unten in der Leiste auf das Teilen-Symbol tippen:',
@@ -443,7 +471,8 @@ const I18N = {
     serveRule:'Serve change', serveTwo:'every 2 points (table tennis)', serveRally:'rally winner serves', serveOff:'no indicator',
     serve:'Serve', serveSwap:n => `🏓 Serve: ${n} – tap to switch`, serveChange:n => `Serve ${n}`,
     statsBtn:'📊 History & stats', displayBtn:'🖥 Open second screen', installBtn:'📲 Install as app',
-    displayHint:'Second screen: opens a display-only window, e.g. for a projector, TV (HDMI) or “Cast tab” to a Chromecast.',
+    displayHint:'Second screen (laptop/PC): opens an extra window showing only the big score. Drag it onto a TV or projector (HDMI) – scoring continues in the main window. “← Back” closes the display again.',
+    back:'← Back',
     statsTitle:'History', statsSub:'Recent games on this device', teamStats:'Teams', lastGames:'Recent games',
     statCols:['Team','Games','Wins','Rate','Best run'], clearStats:'Clear history', confirmClear:'Delete the whole history? This cannot be undone.',
     noGames:'No finished games yet.', streak:(n, k) => `Longest run: ${n} with ${k} points in a row`, waiting:'Waiting for a game …<br>Start the game on the main device.',
@@ -463,6 +492,12 @@ const I18N = {
     groupStage:'Group stage', third:'3rd place match', final:'Final', semi:'Semi-finals', quarter:'Quarter-finals', r16:'Round of 16', roundN:n => `Round ${n}`,
     tbd:'tbd', bye:'bye', decider:(a, b) => `Draw – shoot-out:\nOK = ${a} wins, Cancel = ${b} wins`,
     deciderNote:'* after shoot-out',
+    joinRoom:'🔗 Join a shared game', roomTitle:'📡 Shared game', roomShareBtn:'📤 Send code/link to opponent', roomLeaveBtn:'Disconnect',
+    roomInfo:'Your opponent taps “Join a shared game” in the app and enters this code – or simply opens the link. Both phones then show the same score.',
+    roomAsk:'Code of the shared game (6 characters):', roomBadCode:'The code must have 6 characters.', roomNotFound:c => `No game found with code ${c}.`,
+    roomLeft:'Disconnected', roomShareText:c => `Join my Shout-out-to-Score game – code ${c}:`, copied:'Link copied', copyManual:'Copy link:',
+    micOther:'🎤 The microphone is now on the other phone', syncErr:'Connection to the shared game failed.',
+    syncNoCfg:'Shared games are not set up yet: the Firebase access is missing in firebase-config.js.',
     cmdTitle:'Voice commands', iosInstallBtn:'📲 Install on iPhone', iosTitle:'📲 Add the app to your iPhone',
     iosStep1:'Open this page in Safari (not inside WhatsApp or another app).',
     iosStep2:'Tap the Share icon in the toolbar:',
@@ -526,7 +561,10 @@ let tour = LS.get('tour', null);
 let verlauf = LS.get('verlauf', []);
 cfg = { ...DEFAULT_RULES, ...cfg };
 custom = custom.map(p => ({ ...DEFAULT_RULES, ...p }));
-const saveAll = () => { if (DISPLAY) return; LS.set('verlauf', verlauf); LS.set('cfg', cfg); LS.set('presets', custom); LS.set('game', game); LS.set('history', history.slice(-300)); LS.set('tour', tour); };
+const saveAll = () => { if (DISPLAY) return; LS.set('verlauf', verlauf); LS.set('cfg', cfg); LS.set('presets', custom); LS.set('game', game); LS.set('history', history.slice(-300)); LS.set('tour', tour);
+  if (SYNC && SYNC.room) schedulePush(); };
+// Zustand des gemeinsamen Spiels (var: wird schon von saveAll benutzt, bevor der Abschnitt unten läuft)
+var SYNC = null;
 
 // ================= Hilfsfunktionen =================
 const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); const h = Math.floor(s / 3600);
@@ -747,6 +785,14 @@ $('openStats').onclick = () => show('stats');
 const openDisplay = () => window.open(location.pathname + '?anzeige=1', 'sots-anzeige', 'popup,width=1000,height=600');
 $('openDisplay').onclick = openDisplay;
 $('displayBtn').onclick = openDisplay;
+// Zurück aus der Anzeige: eigenes Fenster schließen, sonst zur normalen App wechseln
+$('displayBack').onclick = () => {
+  if (window.opener && !window.opener.closed) { window.close(); return; }
+  location.href = location.pathname;
+};
+// Zweiter Bildschirm nur dort anbieten, wo er Sinn ergibt (nicht auf dem Handy)
+const IS_PHONE = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
+if (IS_PHONE) { $('openDisplay').hidden = true; $('displayBtn').hidden = true; document.querySelector('[data-t="displayHint"]').hidden = true; }
 // App-Installation (Chrome/Edge/Android bieten das an, sobald die Seite über https oder localhost läuft)
 let installEvt = null;
 // iPhone/iPad: kein automatischer Installieren-Knopf → eigene Anleitung (iPad meldet sich teils als Mac mit Touch)
@@ -1499,6 +1545,7 @@ function startRec() {
 function startListening() {
   if (!SR) { heard(t('noSR')); toast('🎤 ✕', 1200); return; }
   listening = true; $('micBtn').classList.add('on'); heard('…'); startRec();
+  claimMic();   // im gemeinsamen Spiel: Mikrofon gehört jetzt diesem Handy
 }
 function stopListening(silent) {
   listening = false; $('micBtn').classList.remove('on');
@@ -1647,12 +1694,103 @@ function stageLabel(m) {
 $('tourBack').onclick = () => show('setup');
 $('tourEnd').onclick = () => { if (confirm(t('confirmEndTour'))) { tour = null; saveAll(); show('setup'); } };
 
+// ================= Gemeinsames Spiel (Firebase Realtime Database) =================
+// Beide Handys hängen am selben „Raum“ (6-stelliger Code). Jede Änderung schreibt den ganzen
+// Spielstand in den Raum, das andere Handy übernimmt ihn sofort. Zugang: firebase-config.js
+const FB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+SYNC = { db:null, fb:null, ref:null, room:null, off:null, applying:false, last:'', mic:null, pushT:null, joined:false,
+  me:LS.get('devid', null) || (() => { const id = Math.random().toString(36).slice(2, 10); LS.set('devid', id); return id; })() };
+async function fbInit() {
+  if (SYNC.db) return;
+  if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.databaseURL) throw new Error('nocfg');
+  const [appm, dbm] = await Promise.all([import(FB_SDK + 'firebase-app.js'), import(FB_SDK + 'firebase-database.js')]);
+  SYNC.fb = dbm; SYNC.db = dbm.getDatabase(appm.initializeApp(window.FIREBASE_CONFIG));
+}
+function roomCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from({ length:6 }, () => A[Math.floor(Math.random() * A.length)]).join(''); }
+async function withFb(fn) {
+  try { await fbInit(); return await fn(); }
+  catch (e) { alert(e && e.message === 'nocfg' ? t('syncNoCfg') : t('syncErr') + (e && e.message ? '\n' + e.message : '')); return false; }
+}
+// Neuen Raum für das laufende Spiel anlegen
+const createRoom = () => withFb(async () => { await connectRoom(roomCode(), true); showRoom(); return true; });
+// Raum per Code beitreten
+const joinRoom = code => withFb(async () => {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 6) { alert(t('roomBadCode')); return false; }
+  const snap = await SYNC.fb.get(SYNC.fb.ref(SYNC.db, 'rooms/' + code));
+  if (!snap.exists()) { alert(t('roomNotFound', code)); LS.set('room', null); return false; }
+  await connectRoom(code, false); return true;
+});
+async function connectRoom(code, asHost) {
+  leaveRoom(true);
+  SYNC.room = code; SYNC.ref = SYNC.fb.ref(SYNC.db, 'rooms/' + code); SYNC.joined = !asHost; LS.set('room', code);
+  if (asHost) { SYNC.last = ''; await pushNow(); }
+  SYNC.off = SYNC.fb.onValue(SYNC.ref, s => applyRemote(s.val()), () => toast(t('syncErr'), 2000));
+  updateRoomUi();
+}
+function leaveRoom(silent) {
+  if (SYNC.off) SYNC.off();
+  Object.assign(SYNC, { off:null, ref:null, room:null, last:'', mic:null }); LS.set('room', null);
+  if (!silent) { updateRoomUi(); toast(t('roomLeft'), 1200); }
+}
+function schedulePush() { clearTimeout(SYNC.pushT); SYNC.pushT = setTimeout(pushNow, 120); }
+async function pushNow() {
+  if (!SYNC.ref || SYNC.applying || !game || DISPLAY) return;
+  const data = JSON.stringify({ game, history:history.slice(-30) });
+  if (data === SYNC.last) return;
+  SYNC.last = data;
+  try { await SYNC.fb.set(SYNC.ref, { data, by:SYNC.me, at:Date.now(), mic:SYNC.mic || '' }); } catch { toast(t('syncErr'), 2000); }
+}
+function claimMic() {
+  if (!SYNC || !SYNC.ref) return;
+  SYNC.mic = SYNC.me; SYNC.fb.update(SYNC.ref, { mic:SYNC.me }).catch(() => {});
+}
+// Änderung vom anderen Handy übernehmen
+function applyRemote(v) {
+  if (!v) return;
+  if (v.mic && v.mic !== SYNC.me && listening) { stopListening(); toast(t('micOther'), 2200); }
+  SYNC.mic = v.mic || null;
+  if (v.by === SYNC.me || !v.data || v.data === SYNC.last) return;
+  SYNC.last = v.data;
+  let d; try { d = JSON.parse(v.data); } catch { return; }
+  const vorher = game && game.id === d.game.id ? JSON.stringify(game.punkte) + JSON.stringify(game.saetze) : null;
+  SYNC.applying = true; game = d.game; history = d.history || []; saveAll(); SYNC.applying = false;
+  if (SYNC.joined) { SYNC.joined = false; show('game'); }      // beim Beitreten direkt ins Spiel
+  else if ($('game').classList.contains('on')) renderGame();
+  if ($('game').classList.contains('on')) {
+    if (game.sieger) { showWin(); saveRecord(); } else $('winOverlay').classList.remove('show');
+    if (vorher !== null && vorher !== JSON.stringify(game.punkte) + JSON.stringify(game.saetze)) SND.point();
+  }
+  if ($('setup').classList.contains('on')) renderSetup();
+}
+function roomLink() { return location.origin + location.pathname + '?raum=' + SYNC.room; }
+function updateRoomUi() {
+  $('roomBtn').textContent = SYNC.room ? '📡 ' + SYNC.room : '📡';
+  $('roomBtn').classList.toggle('live', !!SYNC.room);
+}
+function showRoom() {
+  $('roomCode').textContent = SYNC.room || '—';
+  $('roomLinkTxt').textContent = SYNC.room ? roomLink() : '';
+  $('roomInfo').textContent = SYNC.room ? t('roomInfo') : '';
+  $('roomOverlay').classList.add('show');
+}
+$('roomBtn').onclick = () => { if (SYNC.room) showRoom(); else if (game) createRoom(); };
+$('roomClose').onclick = () => $('roomOverlay').classList.remove('show');
+$('roomLeave').onclick = () => { leaveRoom(); $('roomOverlay').classList.remove('show'); };
+$('roomShare').onclick = async () => {
+  const text = t('roomShareText', SYNC.room);
+  try { if (navigator.share) { await navigator.share({ title:'Shout-out-to-Score', text, url:roomLink() }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + roomLink()); toast(t('copied'), 1500); } catch { prompt(t('copyManual'), roomLink()); }
+};
+$('joinRoomBtn').onclick = async () => { const c = prompt(t('roomAsk')); if (c) { audioOn(); await joinRoom(c); } };
+
 // ================= Start =================
-window.__sots = { endVisit, runCmd, resultImage, gameAsRecord, parseCmd, parseDarts, dartsTurn, checkout, tennisLabel, endPeriode, matchTeam, point, minus, correctBack, newGame, finishTime, startTour, recordTourResult,
+window.__sots = { applyRemote, pushNow, connectRoom, get SYNC() { return SYNC; }, endVisit, runCmd, resultImage, gameAsRecord, parseCmd, parseDarts, dartsTurn, checkout, tennisLabel, endPeriode, matchTeam, point, minus, correctBack, newGame, finishTime, startTour, recordTourResult,
   get game() { return game; }, get tour() { return tour; }, get cfg() { return cfg; }, setElapsed(ms) { game.elapsed = ms; game.runStart = now(); } };
 if (DISPLAY) {
   // Reines Anzeige-Fenster: liest den Spielstand, den das Hauptfenster speichert
   document.body.classList.add('display'); document.title = 'Shout-out-to-Score – Anzeige';
+  document.body.appendChild($('displayBack'));   // ganz nach oben legen, damit er auch über dem Siegerfenster erreichbar ist
   const sync = () => {
     game = LS.get('game', null); const c = LS.get('cfg', null); if (c) cfg = c;
     applyI18n(); renderGame();
@@ -1664,6 +1802,11 @@ if (DISPLAY) {
   const v = LS.get('view', 'setup');
   show(v === 'game' && game ? 'game' : v === 'tour' && tour ? 'tour' : v === 'stats' ? 'stats' : 'setup');
   if (game && game.sieger && $('game').classList.contains('on')) showWin();
+  // Gemeinsames Spiel: per Link (?raum=CODE) beitreten oder nach Neuladen wieder verbinden
+  const linkRoom = new URLSearchParams(location.search).get('raum');
+  if (linkRoom) { window.history.replaceState(null, '', location.pathname); joinRoom(linkRoom); }   // window.history: „history“ ist hier die Rückgängig-Liste
+  else if (LS.get('room', null) && window.FIREBASE_CONFIG) { const r = LS.get('room', null); withFb(() => connectRoom(r, false)).then(() => { SYNC.joined = false; }); }
+  updateRoomUi();
 }
 })();
 </script>

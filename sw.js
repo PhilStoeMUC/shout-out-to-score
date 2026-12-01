@@ -1,7 +1,7 @@
 ﻿// Offline-Speicher für Shout-out-to-Score.
 // Bei jeder neuen App-Version VERSION hochzählen, damit Geräte die neue Fassung laden.
-const VERSION = 'sots-v5';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const VERSION = 'sots-v7';
+const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
