@@ -393,8 +393,10 @@ const I18N = {
       ['Korrektur','letzten Punkt zurücknehmen'],['Stand','Spielstand ansagen'],['Neues Spiel','alles auf 0']],
     newGame:'Neues Spiel', setsWord:'Sätze', remaining:'Restzeit', minShort:'Minuten',
     to:'zu', sayWin:n => `${n} gewinnt!`, sayDraw:'Unentschieden', saySet:n => `Satz für ${n}. Seitenwechsel.`,
-    builtin:{ tt:'🏓 Tischtennis', badminton:'🏸 Badminton', squash:'🟢 Squash', volley:'🏐 Volleyball', tennis:'🎾 Tennis', padel:'🎾 Padel',
-      fussball:'⚽ Fußball', basketball:'🏀 Basketball', handball:'🤾 Handball', eishockey:'🏒 Eishockey', darts501:'🎯 Darts 501', darts301:'🎯 Darts 301', zeit:'⏱ Zeit-Arcade' },
+    moreSports:'Weitere Sportarten ▾', lessSports:'Weniger ▴',
+    builtin:{ pickleball:'🥒 Pickleball', beach:'🏖 Beachvolleyball', kicker:'⚽ Tischkicker',
+      tt:'🏓 Tischtennis', badminton:'🏸 Badminton', squash:'🟢 Squash', volley:'🏐 Volleyball', tennis:'🎾 Tennis', padel:'🎾 Padel',
+      fussball:'⚽ Fußball', basketball:'🏀 Basketball', handball:'🤾 Handball', eishockey:'🏒 Eishockey', darts501:'🎯 Darts', zeit:'⏱ Zeit-Arcade' },
     serveRule:'Aufschlag-Wechsel', serveTwo:'alle 2 Punkte (Tischtennis)', serveRally:'Gewinner des Ballwechsels', serveOff:'keine Anzeige',
     serve:'Aufschlag', serveSwap:n => `🏓 Aufschlag: ${n} – tippen zum Tauschen`, serveChange:n => `Aufschlag ${n}`,
     statsBtn:'📊 Verlauf & Statistik', displayBtn:'🖥 Zweiten Bildschirm öffnen', installBtn:'📲 Als App installieren',
@@ -466,8 +468,10 @@ const I18N = {
       ['Correction','undo last point'],['Score','announce score'],['New game','reset to 0']],
     newGame:'New game', setsWord:'Sets', remaining:'Time left', minShort:'minutes',
     to:'to', sayWin:n => `${n} wins!`, sayDraw:'Draw', saySet:n => `Set to ${n}. Change sides.`,
-    builtin:{ tt:'🏓 Table tennis', badminton:'🏸 Badminton', squash:'🟢 Squash', volley:'🏐 Volleyball', tennis:'🎾 Tennis', padel:'🎾 Padel',
-      fussball:'⚽ Football', basketball:'🏀 Basketball', handball:'🤾 Handball', eishockey:'🏒 Ice hockey', darts501:'🎯 Darts 501', darts301:'🎯 Darts 301', zeit:'⏱ Time arcade' },
+    moreSports:'More sports ▾', lessSports:'Less ▴',
+    builtin:{ pickleball:'🥒 Pickleball', beach:'🏖 Beach volleyball', kicker:'⚽ Table football',
+      tt:'🏓 Table tennis', badminton:'🏸 Badminton', squash:'🟢 Squash', volley:'🏐 Volleyball', tennis:'🎾 Tennis', padel:'🎾 Padel',
+      fussball:'⚽ Football', basketball:'🏀 Basketball', handball:'🤾 Handball', eishockey:'🏒 Ice hockey', darts501:'🎯 Darts', zeit:'⏱ Time arcade' },
     serveRule:'Serve change', serveTwo:'every 2 points (table tennis)', serveRally:'rally winner serves', serveOff:'no indicator',
     serve:'Serve', serveSwap:n => `🏓 Serve: ${n} – tap to switch`, serveChange:n => `Serve ${n}`,
     statsBtn:'📊 History & stats', displayBtn:'🖥 Open second screen', installBtn:'📲 Install as app',
@@ -518,8 +522,17 @@ const t = (k, ...a) => { const v = I18N[cfg.lang][k] ?? I18N.de[k]; return typeo
 // ================= Modi =================
 // Grundwerte aller Regeln; jede Sportart überschreibt nur, was bei ihr anders ist
 const DEFAULT_RULES = { mode:'punkte', ziel:11, zwei:true, bestOf:5, minuten:10, aufschlag:'zwei', cap:0, zielLetzter:0, midSwitch:0,
-  perioden:2, periodeMin:45, uhr:'auf', werte:false, verlMin:0, golden:false, dartStart:501, doubleOut:true, dartsPerTurn:3 };
+  perioden:2, periodeMin:45, uhr:'auf', werte:false, verlMin:0, golden:false, dartStart:501, doubleOut:true, dartsPerTurn:3,
+  sideEvery:0, sideEveryLast:0 };   // Seitenwechsel alle N Punkte (Beachvolleyball: 7, im Entscheidungssatz 5)
+// Sportarten, die zuerst angezeigt werden – der Rest steht hinter „Weitere Sportarten“
+const MAIN_SPORTS = ['tt', 'badminton', 'squash', 'tennis', 'padel', 'pickleball', 'beach', 'kicker', 'darts501'];
 const BUILTIN = [
+  // Pickleball (Rally-Scoring): bis 11, 2 Vorsprung, Best of 3
+  { id:'pickleball', mode:'punkte', ziel:11, bestOf:3, aufschlag:'rally' },
+  // Beachvolleyball: bis 21, 2 Vorsprung, 3. Satz bis 15, Seitenwechsel alle 7 Punkte (im 3. Satz alle 5), Best of 3
+  { id:'beach',     mode:'punkte', ziel:21, bestOf:3, aufschlag:'rally', zielLetzter:15, sideEvery:7, sideEveryLast:5 },
+  // Tischkicker: Satz bis 10 Tore (ohne 2 Vorsprung), Best of 3
+  { id:'kicker',    mode:'punkte', ziel:10, zwei:false, bestOf:3, aufschlag:'aus' },
   // Tischtennis: Satz bis 11, 2 Punkte Vorsprung, Best of 5, Aufschlag alle 2 Punkte, im Entscheidungssatz Seitenwechsel bei 5
   { id:'tt',        mode:'punkte', ziel:11, bestOf:5, aufschlag:'zwei', midSwitch:5 },
   // Badminton: bis 21, 2 Vorsprung, bei 29:29 entscheidet der 30. Punkt, Best of 3, Seitenwechsel im 3. Satz bei 11
@@ -542,7 +555,6 @@ const BUILTIN = [
   { id:'eishockey', mode:'perioden', perioden:3, periodeMin:20, uhr:'ab', werte:false, verlMin:5 },
   // Darts: 501 bzw. 301 runterzählen, Double-Out
   { id:'darts501',  mode:'darts', dartStart:501, doubleOut:true, bestOf:1 },
-  { id:'darts301',  mode:'darts', dartStart:301, doubleOut:true, bestOf:1 },
   // Zeit-Arcade: feste Spielzeit, meiste Punkte gewinnt
   { id:'zeit',      mode:'zeit', minuten:10, bestOf:1, aufschlag:'aus' },
 ].map(p => ({ ...DEFAULT_RULES, ...p }));
@@ -551,7 +563,7 @@ const DISPLAY = new URLSearchParams(location.search).has('anzeige');
 const rulesOf = o => Object.fromEntries(RULE_KEYS.map(k => [k, o[k]]));
 
 let cfg = LS.get('cfg', null) || {
-  lang:'de', sound:true, voice:false, preset:'tt', ...rulesOf(BUILTIN[0]),
+  lang:'de', sound:true, voice:false, preset:'tt', ...rulesOf(BUILTIN.find(b => b.id === 'tt')),
   teams:[{ name:'Rot', color:PALETTE[0] }, { name:'Blau', color:PALETTE[1] }],
 };
 let custom = LS.get('presets', []);
@@ -560,6 +572,7 @@ let history = LS.get('history', []);
 let tour = LS.get('tour', null);
 let verlauf = LS.get('verlauf', []);
 cfg = { ...DEFAULT_RULES, ...cfg };
+if (cfg.preset === 'darts301') cfg.preset = 'darts501';   // früher zwei Darts-Knöpfe, jetzt einer
 custom = custom.map(p => ({ ...DEFAULT_RULES, ...p }));
 const saveAll = () => { if (DISPLAY) return; LS.set('verlauf', verlauf); LS.set('cfg', cfg); LS.set('presets', custom); LS.set('game', game); LS.set('history', history.slice(-300)); LS.set('tour', tour);
   if (SYNC && SYNC.room) schedulePush(); };
@@ -650,8 +663,19 @@ function renderSetup() {
   $('resumeTour').hidden = !tour;
   // Modus-Chips
   const chips = $('presetChips'); chips.innerHTML = '';
-  const all = [...BUILTIN.map(p => ({ ...p, name:t('builtin')[p.id] })), ...custom.map(p => ({ ...p, custom:true })), { id:'eigen', name:t('ownRules') }];
+  const named = BUILTIN.map(p => ({ ...p, name:t('builtin')[p.id] }));
+  const mainList = MAIN_SPORTS.map(id => named.find(p => p.id === id));
+  const moreList = named.filter(p => !MAIN_SPORTS.includes(p.id));
+  const all = [...mainList, ...custom.map(p => ({ ...p, custom:true })), { id:'eigen', name:t('ownRules') }, ...moreList];
+  // Weitere Sportarten aufklappen, wenn eine davon gewählt ist
+  if (moreOpen === null) moreOpen = moreList.some(p => p.id === cfg.preset);   // nur beim ersten Anzeigen
   for (const p of all) {
+    if (p === moreList[0]) {   // Umschalter vor den weiteren Sportarten
+      const tg = document.createElement('button'); tg.className = 'chip more-toggle'; tg.textContent = moreOpen ? t('lessSports') : t('moreSports');
+      tg.onclick = () => { moreOpen = !moreOpen; renderSetup(); };
+      chips.appendChild(tg);
+      if (!moreOpen) break;
+    }
     const b = document.createElement('button'); b.className = 'chip' + (cfg.preset === p.id ? ' on' : ''); b.textContent = p.name;
     if (p.custom) { const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕';
       x.onclick = e => { e.stopPropagation(); if (confirm(t('delPreset', p.name))) { custom = custom.filter(c => c.id !== p.id); if (cfg.preset === p.id) cfg.preset = null; saveAll(); renderSetup(); } };
@@ -751,6 +775,7 @@ const teamMark = (tm, px = 18) => tm.logo
   ? `<img src="${tm.logo}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;border-radius:5px;vertical-align:middle;background:rgba(255,255,255,.08)">`
   : `<span style="display:inline-block;width:${Math.round(px * .6)}px;height:${Math.round(px * .6)}px;border-radius:3px;vertical-align:middle;background:${tm.color}"></span>`;
 let rulesOpen = false;   // Regeln erst nach Antippen einer Sportart zeigen
+let moreOpen = null;     // „Weitere Sportarten“ aufgeklappt? null = beim ersten Anzeigen nach gewählter Sportart
 const ruleChanged = () => { saveAll(); renderSetup(); };
 
 $('addTeam').onclick = () => {
@@ -903,6 +928,11 @@ function point(i, wert = 1) {
   // Seitenwechsel mitten im Entscheidungssatz (Tischtennis bei 5, Badminton bei 11, Volleyball bei 8)
   if (game.mode === 'punkte' && game.midSwitch && isDecider() && !game.midDone && p === game.midSwitch && m < game.midSwitch && game.teams.length === 2) {
     game.midDone = true; later(900, () => { if (game && !game.sieger) { sideChange(false); SND.sides(); } });
+  }
+  // Seitenwechsel alle N gespielten Punkte (Beachvolleyball: 7, im Entscheidungssatz 5)
+  if (game.mode === 'punkte' && game.sideEvery && game.teams.length === 2) {
+    const n = isDecider() && game.sideEveryLast ? game.sideEveryLast : game.sideEvery, sum = game.punkte.reduce((a, b) => a + b, 0);
+    if (sum > 0 && sum % n === 0) later(900, () => { if (game && !game.sieger) { sideChange(false); SND.sides(); } });
   }
   renderGame(); flash(i);
   const b = ballTeam();
