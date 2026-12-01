@@ -36,6 +36,10 @@
   .chip.on { background:linear-gradient(135deg,var(--acc),var(--acc2)); color:#0b0e17; border-color:transparent; }
   .chip .x { margin-left:8px; opacity:.6; }
   .team-row { display:flex; gap:10px; align-items:center; margin-bottom:8px; }
+  [hidden] { display:none !important; }   /* „versteckt“ muss auch Zeilen mit display:flex wirklich ausblenden */
+  #rulesBox { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); animation:aufklappen .2s ease; }
+  @keyframes aufklappen { from { opacity:0; transform:translateY(-6px); } }
+  .rules-title { margin:0 0 4px; font-size:18px; font-weight:800; }
   .logo-slot { position:relative; flex:none; }
   .logo-btn { width:38px; height:38px; border-radius:12px; border:1px dashed var(--line); background:var(--card2); cursor:pointer; padding:0; overflow:hidden; display:grid; place-items:center; }
   .logo-btn img { width:100%; height:100%; object-fit:contain; }
@@ -162,23 +166,19 @@
     <button id="resumeBtn" class="btn primary wide" hidden data-t="resume"></button>
     <button id="resumeTour" class="btn wide" hidden data-t="openTour"></button>
 
-    <div class="card"><h2 data-t="presets"></h2><div class="chips" id="presetChips"></div></div>
-
     <div class="card">
-      <h2 data-t="teams"></h2>
-      <div id="teamList"></div>
-      <button class="btn ghost" id="addTeam" data-t="addTeam"></button>
-      <p class="hint" data-t="teamHint"></p>
-    </div>
-
-    <div class="card">
-      <h2 data-t="rules"></h2>
-      <div class="row"><span data-t="modeLabel"></span>
+      <h2 data-t="presets"></h2>
+      <div class="chips" id="presetChips"></div>
+      <p class="hint" id="pickHint"></p>
+      <!-- Regeln erscheinen erst nach Antippen einer Sportart, und nur die passenden -->
+      <div id="rulesBox" hidden>
+      <h3 id="rulesTitle" class="rules-title"></h3>
+      <div class="row" id="rowMode"><span data-t="modeLabel"></span>
         <select id="inMode"><option value="punkte" data-t="modePoints"></option><option value="tennis" data-t="modeTennis"></option>
           <option value="perioden" data-t="modePeriods"></option><option value="darts" data-t="modeDarts"></option><option value="zeit" data-t="modeTime"></option></select></div>
       <div class="row" id="rowPerioden"><span data-t="periods"></span>
         <select id="inPerioden"><option value="2" data-t="halves"></option><option value="3" data-t="thirds"></option><option value="4" data-t="quarters"></option></select></div>
-      <div class="row" id="rowPerMin"><span data-t="periodMin"></span>
+      <div class="row" id="rowPerMin"><span id="perMinLabel"></span>
         <div class="stepper"><button data-step="periodeMin:-1">−</button><input id="inPerMin" type="number" min="1" max="90"><button data-step="periodeMin:1">+</button></div></div>
       <div class="row" id="rowUhr"><span data-t="clockDir"></span>
         <select id="inUhr"><option value="auf" data-t="clockUp"></option><option value="ab" data-t="clockDown"></option></select></div>
@@ -189,6 +189,8 @@
       <div class="row" id="rowDartStart"><span data-t="dartStart"></span>
         <select id="inDartStart"><option>301</option><option>501</option><option>701</option></select></div>
       <label class="row" id="rowDouble"><span data-t="doubleOut"></span><input type="checkbox" id="inDouble" class="switch"></label>
+      <div class="row" id="rowDarts"><span data-t="dartsPerTurn"></span>
+        <select id="inDarts"><option value="3" data-t="darts3"></option><option value="1" data-t="darts1"></option></select></div>
       <div class="row" id="rowZiel"><span data-t="target"></span>
         <div class="stepper"><button data-step="ziel:-1">−</button><input id="inZiel" type="number" min="1" max="999"><button data-step="ziel:1">+</button></div></div>
       <label class="row" id="rowZwei"><span data-t="twoLead"></span><input type="checkbox" id="inZwei" class="switch"></label>
@@ -199,6 +201,14 @@
       <div class="row" id="rowZeit"><span data-t="minutes"></span>
         <div class="stepper"><button data-step="minuten:-1">−</button><input id="inMin" type="number" min="1" max="180"><button data-step="minuten:1">+</button></div></div>
       <button class="btn ghost" id="savePreset" data-t="savePreset"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-t="teams"></h2>
+      <div id="teamList"></div>
+      <button class="btn ghost" id="addTeam" data-t="addTeam"></button>
+      <p class="hint" data-t="teamHint"></p>
     </div>
 
     <div class="card">
@@ -319,7 +329,7 @@ const I18N = {
     confirmEndTour:'Turnier wirklich beenden? Die Ergebnisse werden gelöscht.', backSetup:'← Zum Menü', vs:'gegen', draws:'unentschieden',
     cmds:[['Punkt <Teamname> / Punkt für Team <Teamname>','+1 Punkt'],['Tor <Teamname>','+1 (Fußball, Handball, Eishockey)'],
       ['Zwei Punkte <Teamname> / Drei Punkte <Teamname>','+2 / +3 (Basketball)'],['Punktabzug für Team <Teamname>','−1 Punkt'],
-      ['Triple 20, Bull, 5','Darts: bis zu 3 Würfe ansagen'],['Seitenwechsel','Seiten tauschen'],
+      ['Triple 20, Bull, 5','Darts: Würfe ansagen (auf einmal oder einzeln)'],['Weiter','Darts: Aufnahme beenden (Rest daneben)'],['Seitenwechsel','Seiten tauschen'],
       ['Korrektur','letzten Punkt zurücknehmen'],['Stand','Spielstand ansagen'],['Neues Spiel','alles auf 0']],
     newGame:'Neues Spiel', setsWord:'Sätze', remaining:'Restzeit', minShort:'Minuten',
     to:'zu', sayWin:n => `${n} gewinnt!`, sayDraw:'Unentschieden', saySet:n => `Satz für ${n}. Seitenwechsel.`,
@@ -348,6 +358,10 @@ const I18N = {
     groupStage:'Gruppenspiele', third:'Spiel um Platz 3', final:'Finale', semi:'Halbfinale', quarter:'Viertelfinale', r16:'Achtelfinale', roundN:n => `Runde ${n}`,
     tbd:'offen', bye:'Freilos', decider:(a, b) => `Unentschieden – Entscheidungsschießen:\nOK = ${a} gewinnt, Abbrechen = ${b} gewinnt`,
     deciderNote:'* nach Entscheidungsschießen',
+    ownRules:'⚙ Eigene Regeln', pickHint:'Tippe auf eine Sportart, um ihre Regeln einzustellen.',
+    pickHintSel:n => `Gewählt: ${n} – nochmal antippen, um die Regeln einzustellen.`, rulesFor:n => `Regeln: ${n}`,
+    periodMinN:n => n === 2 ? 'Minuten pro Halbzeit' : n === 3 ? 'Minuten pro Drittel' : n === 4 ? 'Minuten pro Viertel' : 'Minuten pro Abschnitt',
+    dartsPerTurn:'Darts pro Aufnahme', darts3:'3 Darts (Standard)', darts1:'1 Dart',
     share:'📤 Ergebnis teilen', shareSaved:'Bild gespeichert, Text in der Zwischenablage – jetzt in WhatsApp einfügen', winnerWord:'Sieger',
     logoPick:'Logo auswählen (Bilddatei)', logoRemove:'Logo entfernen', logoError:'Diese Datei konnte nicht als Bild gelesen werden.',
     logoFull:'Der Speicher auf diesem Gerät ist voll. Bitte ein kleineres Bild wählen oder andere Logos entfernen.',
@@ -375,7 +389,7 @@ const I18N = {
     confirmEndTour:'Really end the tournament? Results will be deleted.', backSetup:'← Back to menu', vs:'vs', draws:'draw',
     cmds:[['Point <team> / Point for team <team>','+1 point'],['Goal <team>','+1 (football, handball, hockey)'],
       ['Two points <team> / Three points <team>','+2 / +3 (basketball)'],['Minus point for team <team>','−1 point'],
-      ['Treble 20, bull, 5','Darts: call up to 3 darts'],['Change sides','swap sides'],
+      ['Treble 20, bull, 5','Darts: call darts (all at once or one by one)'],['Next','Darts: end visit (rest missed)'],['Change sides','swap sides'],
       ['Correction','undo last point'],['Score','announce score'],['New game','reset to 0']],
     newGame:'New game', setsWord:'Sets', remaining:'Time left', minShort:'minutes',
     to:'to', sayWin:n => `${n} wins!`, sayDraw:'Draw', saySet:n => `Set to ${n}. Change sides.`,
@@ -404,6 +418,10 @@ const I18N = {
     groupStage:'Group stage', third:'3rd place match', final:'Final', semi:'Semi-finals', quarter:'Quarter-finals', r16:'Round of 16', roundN:n => `Round ${n}`,
     tbd:'tbd', bye:'bye', decider:(a, b) => `Draw – shoot-out:\nOK = ${a} wins, Cancel = ${b} wins`,
     deciderNote:'* after shoot-out',
+    ownRules:'⚙ Custom rules', pickHint:'Tap a sport to set its rules.',
+    pickHintSel:n => `Selected: ${n} – tap again to set its rules.`, rulesFor:n => `Rules: ${n}`,
+    periodMinN:n => n === 2 ? 'Minutes per half' : n === 3 ? 'Minutes per period' : n === 4 ? 'Minutes per quarter' : 'Minutes per period',
+    dartsPerTurn:'Darts per visit', darts3:'3 darts (standard)', darts1:'1 dart',
     share:'📤 Share result', shareSaved:'Image saved, text copied – paste it into WhatsApp', winnerWord:'Winner',
     logoPick:'Choose logo (image file)', logoRemove:'Remove logo', logoError:'This file could not be read as an image.',
     logoFull:'Storage on this device is full. Please choose a smaller image or remove other logos.',
@@ -414,7 +432,7 @@ const t = (k, ...a) => { const v = I18N[cfg.lang][k] ?? I18N.de[k]; return typeo
 // ================= Modi =================
 // Grundwerte aller Regeln; jede Sportart überschreibt nur, was bei ihr anders ist
 const DEFAULT_RULES = { mode:'punkte', ziel:11, zwei:true, bestOf:5, minuten:10, aufschlag:'zwei', cap:0, zielLetzter:0, midSwitch:0,
-  perioden:2, periodeMin:45, uhr:'auf', werte:false, verlMin:0, golden:false, dartStart:501, doubleOut:true };
+  perioden:2, periodeMin:45, uhr:'auf', werte:false, verlMin:0, golden:false, dartStart:501, doubleOut:true, dartsPerTurn:3 };
 const BUILTIN = [
   // Tischtennis: Satz bis 11, 2 Punkte Vorsprung, Best of 5, Aufschlag alle 2 Punkte, im Entscheidungssatz Seitenwechsel bei 5
   { id:'tt',        mode:'punkte', ziel:11, bestOf:5, aufschlag:'zwei', midSwitch:5 },
@@ -543,15 +561,24 @@ function renderSetup() {
   $('resumeTour').hidden = !tour;
   // Modus-Chips
   const chips = $('presetChips'); chips.innerHTML = '';
-  const all = [...BUILTIN.map(p => ({ ...p, name:t('builtin')[p.id] })), ...custom.map(p => ({ ...p, custom:true }))];
+  const all = [...BUILTIN.map(p => ({ ...p, name:t('builtin')[p.id] })), ...custom.map(p => ({ ...p, custom:true })), { id:'eigen', name:t('ownRules') }];
   for (const p of all) {
     const b = document.createElement('button'); b.className = 'chip' + (cfg.preset === p.id ? ' on' : ''); b.textContent = p.name;
     if (p.custom) { const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕';
       x.onclick = e => { e.stopPropagation(); if (confirm(t('delPreset', p.name))) { custom = custom.filter(c => c.id !== p.id); if (cfg.preset === p.id) cfg.preset = null; saveAll(); renderSetup(); } };
       b.appendChild(x); }
-    b.onclick = () => { Object.assign(cfg, rulesOf(p)); cfg.preset = p.id; saveAll(); renderSetup(); };
+    b.onclick = () => {
+      // Nochmal auf die gewählte Sportart tippen klappt die Regeln wieder zu
+      if (cfg.preset === p.id && rulesOpen) { rulesOpen = false; renderSetup(); return; }
+      if (p.id !== 'eigen') Object.assign(cfg, rulesOf(p));
+      cfg.preset = p.id; rulesOpen = true; saveAll(); renderSetup();
+    };
     chips.appendChild(b);
   }
+  const sel = all.find(p => p.id === cfg.preset);
+  $('rulesBox').hidden = !rulesOpen || !sel;
+  $('pickHint').textContent = rulesOpen && sel ? '' : sel ? t('pickHintSel', sel.name) : t('pickHint');
+  if (sel) $('rulesTitle').textContent = t('rulesFor', sel.name);
   // Teams
   const list = $('teamList'); list.innerHTML = '';
   cfg.teams.forEach((tm, i) => {
@@ -590,12 +617,18 @@ function renderSetup() {
   $('tourFormatHint').textContent = t('fmtHint')[cfg.tourFormat || 'rr'];
   $('installBtn').hidden = !installEvt;
   $('inMode').value = cfg.mode;
-  const M = cfg.mode, vis = (id, on) => $(id).hidden = !on;
-  vis('rowZiel', M === 'punkte'); vis('rowZwei', M === 'punkte'); vis('rowServe', M === 'punkte');
-  vis('rowSaetze', M === 'punkte' || M === 'tennis' || M === 'darts'); vis('rowZeit', M === 'zeit');
-  ['rowPerioden','rowPerMin','rowUhr','rowWerte','rowVerl'].forEach(id => vis(id, M === 'perioden'));
-  vis('rowGolden', M === 'tennis'); vis('rowDartStart', M === 'darts'); vis('rowDouble', M === 'darts');
+  // Nur die Regeln zeigen, die zur gewählten Sportart gehören
+  const ALL_ROWS = ['rowMode','rowPerioden','rowPerMin','rowUhr','rowWerte','rowVerl','rowGolden','rowDartStart','rowDouble','rowDarts','rowZiel','rowZwei','rowSaetze','rowServe','rowZeit'];
+  const BY_MODE = { punkte:['rowZiel','rowZwei','rowSaetze','rowServe'], tennis:['rowSaetze','rowGolden'], perioden:['rowPerioden','rowPerMin','rowUhr','rowWerte','rowVerl'],
+    darts:['rowDartStart','rowDouble','rowDarts','rowSaetze'], zeit:['rowZeit'] };
+  const BY_SPORT = { fussball:['rowPerMin','rowVerl'], handball:['rowPerMin','rowVerl'], basketball:['rowPerMin','rowVerl'], eishockey:['rowPerMin','rowVerl'] };
+  const builtinSel = BUILTIN.some(b => b.id === cfg.preset);
+  const show = builtinSel ? (BY_SPORT[cfg.preset] || BY_MODE[cfg.mode]) : ['rowMode', ...(BY_MODE[cfg.mode] || [])];
+  ALL_ROWS.forEach(id => $(id).hidden = !show.includes(id));
+  const M = cfg.mode;
   $('setsLabel').textContent = M === 'darts' ? t('legs') : t('sets');
+  $('perMinLabel').textContent = t('periodMinN', cfg.perioden);
+  $('inDarts').value = String(cfg.dartsPerTurn || 3);
   $('inPerioden').value = String(cfg.perioden); $('inPerMin').value = cfg.periodeMin; $('inUhr').value = cfg.uhr;
   $('inWerte').checked = cfg.werte; $('inVerl').value = String(cfg.verlMin); $('inGolden').checked = cfg.golden;
   $('inDartStart').value = String(cfg.dartStart); $('inDouble').checked = cfg.doubleOut;
@@ -627,7 +660,8 @@ function loadLogo(f) {
 const teamMark = (tm, px = 18) => tm.logo
   ? `<img src="${tm.logo}" alt="" style="width:${px}px;height:${px}px;object-fit:contain;border-radius:5px;vertical-align:middle;background:rgba(255,255,255,.08)">`
   : `<span style="display:inline-block;width:${Math.round(px * .6)}px;height:${Math.round(px * .6)}px;border-radius:3px;vertical-align:middle;background:${tm.color}"></span>`;
-const ruleChanged = () => { cfg.preset = null; saveAll(); renderSetup(); };
+let rulesOpen = false;   // Regeln erst nach Antippen einer Sportart zeigen
+const ruleChanged = () => { saveAll(); renderSetup(); };
 
 $('addTeam').onclick = () => {
   const used = cfg.teams.map(x => x.color);
@@ -650,6 +684,7 @@ $('inVerl').onchange = e => { cfg.verlMin = Number(e.target.value); ruleChanged(
 $('inGolden').onchange = e => { cfg.golden = e.target.checked; ruleChanged(); };
 $('inDartStart').onchange = e => { cfg.dartStart = Number(e.target.value); ruleChanged(); };
 $('inDouble').onchange = e => { cfg.doubleOut = e.target.checked; ruleChanged(); };
+$('inDarts').onchange = e => { cfg.dartsPerTurn = Number(e.target.value); ruleChanged(); };
 $('inZiel').onchange = e => { cfg.ziel = Math.max(1, Math.min(999, parseInt(e.target.value) || 11)); ruleChanged(); };
 $('inMin').onchange = e => { cfg.minuten = Math.max(1, Math.min(180, parseInt(e.target.value) || 10)); ruleChanged(); };
 $('inZwei').onchange = e => { cfg.zwei = e.target.checked; ruleChanged(); };
@@ -859,16 +894,16 @@ const DART_BULL = { l:'Bull', v:50 };
 const DART_PRE = [...DART_SINGLE, { l:'25', v:25 }, ...DART_TRIPLE, DART_BULL, ...DART_DOUBLE];
 const DART_FIN = [...DART_DOUBLE, DART_BULL];
 const coCache = {};
-// Finish-Vorschlag für den Restwert n (Double-Out), max. 3 Darts
-function checkout(n) {
-  if (n > 170 || n < 2) return '';
-  if (n in coCache) return coCache[n];
+// Finish-Vorschlag für den Restwert n (Double-Out) mit höchstens k Darts
+function checkout(n, k = 3) {
+  if (n > 170 || n < 2 || k < 1) return '';
+  const key = n + '_' + k; if (key in coCache) return coCache[key];
   let r = '';
   for (const f of DART_FIN) if (f.v === n) { r = f.l; break; }
   // Beliebte Doppel (D20, D16, D18 …) zuerst, davor möglichst ein einfacher Wurf
-  if (!r) outer2: for (const f of DART_FIN) for (const a of DART_PRE) if (a.v + f.v === n) { r = `${a.l} ${f.l}`; break outer2; }
-  if (!r) outer3: for (const f of DART_FIN) for (const a of [...DART_TRIPLE, DART_BULL, { l:'25', v:25 }, ...DART_SINGLE]) for (const b of DART_PRE) if (a.v + b.v + f.v === n) { r = `${a.l} ${b.l} ${f.l}`; break outer3; }
-  return coCache[n] = r;
+  if (!r && k >= 2) outer2: for (const f of DART_FIN) for (const a of DART_PRE) if (a.v + f.v === n) { r = `${a.l} ${f.l}`; break outer2; }
+  if (!r && k >= 3) outer3: for (const f of DART_FIN) for (const a of [...DART_TRIPLE, DART_BULL, { l:'25', v:25 }, ...DART_SINGLE]) for (const b of DART_PRE) if (a.v + b.v + f.v === n) { r = `${a.l} ${b.l} ${f.l}`; break outer3; }
+  return coCache[key] = r;
 }
 const NUMW = { null:0, eins:1, one:1, zwei:2, zwo:2, two:2, drei:3, three:3, vier:4, four:4, fuenf:5, five:5, sechs:6, six:6, sieben:7, seven:7, acht:8, eight:8,
   neun:9, nine:9, zehn:10, ten:10, elf:11, eleven:11, zwoelf:12, twelve:12, dreizehn:13, thirteen:13, vierzehn:14, fourteen:14, fuenfzehn:15, fifteen:15,
@@ -902,24 +937,44 @@ function parseDarts(s) {
   }
   return out.length && unknown <= 2 ? out : null;   // viele fremde Wörter = wohl normales Gespräch
 }
+// Darts einer Aufnahme eintragen. Eine Aufnahme hat dartsPerTurn Pfeile (1 oder 3);
+// man kann sie auf einmal („Triple 20, Triple 20, 5“) oder Pfeil für Pfeil ansagen.
 function dartsTurn(darts) {
   if (!game || game.sieger || game.mode !== 'darts') return false;
   if (!game.running) { toast(t('paused')); return false; }
   history.push(snap());
-  const D = game.darts, p = D.turn, start = D.rest[p];
-  let rest = start, bust = false, fin = false;
+  const D = game.darts, p = D.turn, per = game.dartsPerTurn || 3;
+  if (!D.cur) D.cur = [];
+  if (!D.cur.length) D.visitStart = D.rest[p];
+  let ended = false, bust = false, fin = false;
   for (const d of darts) {
-    rest -= d.v;
-    if (rest < 0 || (game.doubleOut && rest === 1)) { bust = true; break; }
-    if (rest === 0) { if (game.doubleOut && !d.dbl && !d.total) bust = true; else fin = true; break; }
+    if (D.cur.length >= per) break;
+    D.thrown[p] += d.total ? per - D.cur.length : 1;
+    D.cur.push(d); D.rest[p] -= d.v;
+    const r = D.rest[p];
+    if (r < 0 || (game.doubleOut && r === 1) || (r === 0 && game.doubleOut && !d.dbl && !d.total)) { bust = ended = true; break; }
+    if (r === 0) { fin = ended = true; break; }
+    if (d.total || D.cur.length >= per) { ended = true; break; }
   }
-  const sum = darts.reduce((s, d) => s + d.v, 0);
-  D.thrown[p] += darts.some(d => d.total) ? 3 : darts.length;
-  D.last[p] = darts.map(d => d.l).join(' · ') + ` = ${sum}`;
-  if (bust) { rest = start; D.last[p] += ' ✕'; }
-  D.scored[p] += start - rest; D.rest[p] = rest; game.punkte = [...D.rest];
-  game.timeline.push({ i:p, s:game.satzLog.length, d:start - rest });
   if (navigator.vibrate) navigator.vibrate(50);
+  const label = D.cur.map(d => d.l).join(' · ');
+  if (!ended) {   // Aufnahme läuft noch – auf die nächsten Pfeile warten
+    game.punkte = [...D.rest]; renderGame(); flash(p); SND.point();
+    toast(`${label} · ${t('rest')} ${D.rest[p]}`, 1100); saveAll(); return true;
+  }
+  return endVisit(bust, fin, label);
+}
+// Aufnahme abschließen (auch per „weiter“, wenn weniger Pfeile angesagt wurden)
+function endVisit(bust = false, fin = false, label) {
+  const D = game.darts, p = D.turn, per = game.dartsPerTurn || 3, start = D.visitStart ?? D.rest[p];
+  label = label ?? D.cur.map(d => d.l).join(' · ');
+  if (D.cur.length < per && !bust && !fin && !D.cur.some(d => d.total)) D.thrown[p] += per - D.cur.length;   // Rest = daneben
+  const sum = D.cur.reduce((s, d) => s + d.v, 0);
+  D.last[p] = `${label} = ${sum}` + (bust ? ' ✕' : '');
+  if (bust) D.rest[p] = start;
+  const rest = D.rest[p];
+  D.scored[p] += start - rest; game.punkte = [...D.rest]; D.cur = [];
+  game.timeline.push({ i:p, s:game.satzLog.length, d:start - rest });
   if (fin) {
     const e = elapsed();
     game.satzLog.push({ punkte:[...D.rest], winner:p, dauer:e - game.satzStart });
@@ -989,7 +1044,9 @@ function runsPerTeam(tl, n) {
 // Name der Sportart für Ergebnisbild und Verlauf (z. B. „🏓 Tischtennis“)
 function sportTitle(rules) {
   const p = BUILTIN.find(b => b.id === cfg.preset) || custom.find(c => c.id === cfg.preset);
-  if (p && RULE_KEYS.every(k => p[k] === rules[k])) return p.custom || p.name ? p.name : t('builtin')[p.id];
+  // Sportart bleibt dieselbe, auch wenn einzelne Regeln angepasst wurden (Darts: nur bei gleicher Startzahl)
+  if (p && p.mode === rules.mode && (rules.mode !== 'darts' || p.dartStart === rules.dartStart)) return p.name || t('builtin')[p.id];
+  if (rules.mode === 'darts') return `🎯 Darts ${rules.dartStart}`;
   return { punkte:t('modePoints'), zeit:t('modeTime'), perioden:t('modePeriods'), tennis:t('modeTennis'), darts:t('modeDarts') }[rules.mode] || '';
 }
 
@@ -1182,8 +1239,11 @@ function renderGame() {
     if (game.mode === 'tennis') { big = tennisLabel(i); extra = `<div class="textra">${t('games')} ${game.tennis.games[i]}</div>`; }
     if (game.mode === 'darts') {
       const D = game.darts, am = D.turn === i && !game.sieger, avg = D.thrown[i] ? (D.scored[i] / D.thrown[i] * 3).toFixed(1) : '–';
-      const co = am && game.doubleOut ? checkout(D.rest[i]) : '';
-      extra = `<div class="textra">${esc(D.last[i] || '')}</div><div class="textra">${t('avg', avg)}${co ? ' · ' + esc(t('finish', co)) : ''}</div>`;
+      const per = game.dartsPerTurn || 3, cur = am && D.cur ? D.cur : [];
+      const co = am && game.doubleOut ? checkout(D.rest[i], per - cur.length) : '';
+      // Laufende Aufnahme: geworfene Pfeile + verbleibende als ○
+      const visit = am && per > 1 ? `<div class="textra">${cur.map(d => esc(d.l)).join(' · ')}${cur.length ? ' ' : ''}${'○'.repeat(per - cur.length)}</div>` : '';
+      extra = `${visit}<div class="textra">${esc(am && cur.length ? '' : D.last[i] || '')}</div><div class="textra">${t('avg', avg)}${co ? ' · ' + esc(t('finish', co)) : ''}</div>`;
       if (am) d.classList.add('lead');
     }
     const turnBadge = game.mode === 'darts' && game.darts.turn === i && !game.sieger ? t('turn') : '';
@@ -1309,7 +1369,11 @@ function parseCmd(raw, teams, strict = false) {
   if (/(neues spiel|neu starten|neustart|new game|new match|restart)/.test(s)) return { fn:'reset' };
   if (/\b(stand|spielstand|punktestand|score)\b/.test(s) && !/\b(punkt|point|tor|goal)\b/.test(s)) return { fn:'stand' };
   // Darts: ganze Aufnahme („Bull, Triple 20 und eine 3“) – nur bei fertig erkanntem Satz
-  if (game && game.mode === 'darts') { if (strict) return null; const d = parseDarts(raw); return d ? { fn:'darts', darts:d } : null; }
+  if (game && game.mode === 'darts') {
+    if (strict) return null;
+    if (/\b(weiter|naechster|naechste|fertig|next|done)\b/.test(s)) return { fn:'dartsEnd' };   // Aufnahme vorzeitig beenden
+    const d = parseDarts(raw); return d ? { fn:'darts', darts:d } : null;
+  }
   const mm = s.match(/\b(punktabzug|abzug|minus|deduct|subtract)\b(.*)/);
   if (mm) { const i = matchTeam(mm[2], teams, strict); return i >= 0 ? { fn:'minus', i } : null; }
   // „Punkt Rot“, „Tor Rot“, „Zwei Punkte Rot“, „Dreier Blau“
@@ -1334,7 +1398,10 @@ function runCmd(a, text) {
     if (point(a.i, a.w || 1)) { cooldownUntil = n + COOLDOWN; animateCooldown(); }
   } else if (a.fn === 'darts') {
     if (n < cooldownUntil) { heard(t('cooldown', text)); return; }
-    if (dartsTurn(a.darts)) { cooldownUntil = n + COOLDOWN; animateCooldown(); }
+    // Pfeil für Pfeil braucht kurze Abstände – voller Cooldown erst nach einer ganzen Aufnahme
+    if (dartsTurn(a.darts)) { cooldownUntil = n + (game && game.darts && game.darts.cur && game.darts.cur.length ? 800 : COOLDOWN); animateCooldown(); }
+  } else if (a.fn === 'dartsEnd') {
+    if (game && game.darts && game.darts.cur && game.darts.cur.length && !game.sieger) { history.push(snap()); endVisit(); }
   } else {
     if (n - lastAction < 600) return;
     if (a.fn === 'undo') correctBack();
@@ -1520,7 +1587,7 @@ $('tourBack').onclick = () => show('setup');
 $('tourEnd').onclick = () => { if (confirm(t('confirmEndTour'))) { tour = null; saveAll(); show('setup'); } };
 
 // ================= Start =================
-window.__sots = { resultImage, gameAsRecord, parseCmd, parseDarts, dartsTurn, checkout, tennisLabel, endPeriode, matchTeam, point, minus, correctBack, newGame, finishTime, startTour, recordTourResult,
+window.__sots = { endVisit, runCmd, resultImage, gameAsRecord, parseCmd, parseDarts, dartsTurn, checkout, tennisLabel, endPeriode, matchTeam, point, minus, correctBack, newGame, finishTime, startTour, recordTourResult,
   get game() { return game; }, get tour() { return tour; }, get cfg() { return cfg; }, setElapsed(ms) { game.elapsed = ms; game.runStart = now(); } };
 if (DISPLAY) {
   // Reines Anzeige-Fenster: liest den Spielstand, den das Hauptfenster speichert
