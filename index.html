@@ -62,8 +62,16 @@
   .logo-btn { width:38px; height:38px; border-radius:12px; border:1px dashed var(--line); background:var(--card2); cursor:pointer; padding:0; overflow:hidden; display:grid; place-items:center; }
   .logo-btn img { width:100%; height:100%; object-fit:contain; }
   .logo-rm { position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; border:0; background:#ff5470; color:#fff; font-size:10px; cursor:pointer; padding:0; line-height:18px; }
-  .tlogo { width:calc(var(--fs) * .42); height:calc(var(--fs) * .42); max-width:40%; object-fit:contain; margin-bottom:4px;
-    filter:drop-shadow(0 4px 12px rgba(0,0,0,.3)); }
+  /* Logo als Hintergrund: Bild füllt die Karte, außen bleibt ein Rand in Teamfarbe */
+  .tile.logobg::after { content:""; position:absolute; inset:clamp(8px, 2.2vmin, 16px); border-radius:20px; z-index:0;
+    background:linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,.45)), var(--logo) center / contain no-repeat, color-mix(in srgb, var(--c) 35%, #05060a); }
+  .tile.logobg > * { position:relative; z-index:1; }
+  .tile.logobg > .tbadge, .tile.logobg > .tserve, .tile.logobg > .tplus { position:absolute; z-index:2; }
+  .tile.logobg .tscore, .tile.logobg .tname { text-shadow:0 4px 24px rgba(0,0,0,.7); }
+  /* Punktzahl und Logo nebeneinander: Logo rechts, etwa so hoch wie die Zahl */
+  .tmain { display:flex; align-items:center; justify-content:center; gap:calc(var(--fs) * .14); max-width:94%; }
+  .tlogo { width:calc(var(--fs) * .8); height:calc(var(--fs) * .8); object-fit:contain; flex:none;
+    filter:drop-shadow(0 6px 16px rgba(0,0,0,.35)); }
   .dot { width:38px; height:38px; border-radius:12px; border:2px solid rgba(255,255,255,.25); cursor:pointer; flex:none; }
   .team-row input { flex:1; min-width:0; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:17px; font-weight:600; }
   .icon-btn { width:38px; height:38px; border-radius:12px; border:1px solid var(--line); background:var(--card2); cursor:pointer; flex:none; }
@@ -259,6 +267,8 @@
       <div class="row"><span data-t="language"></span><select id="inLang"><option value="de">Deutsch</option><option value="en">English</option></select></div>
       <label class="row"><span data-t="sounds"></span><input type="checkbox" id="inSound" class="switch"></label>
       <label class="row"><span data-t="voice"></span><input type="checkbox" id="inVoice" class="switch"></label>
+      <div class="row"><span data-t="logoStyle"></span>
+        <select id="inLogoStyle"><option value="side" data-t="logoSide"></option><option value="bg" data-t="logoBg"></option></select></div>
       <h2 style="margin-top:14px" data-t="cmdTitle"></h2>
       <div class="cmds" id="cmdHelp"></div>
     </details>
@@ -372,6 +382,7 @@ const I18N = {
     teamHint:'Sprachbefehl: „Punkt“ (oder „Point“) + Teamname. Kurze, unterschiedlich klingende Namen funktionieren am besten.',
     rules:'Regeln', modePoints:'Zielpunkte', modeTime:'Auf Zeit (Arcade)', target:'Punkte zum Sieg', twoLead:'2 Punkte Vorsprung nötig',
     sets:'Sätze', minutes:'Spielzeit (Minuten)', savePreset:'☆ Als eigenen Modus speichern', options:'Optionen', language:'Sprache',
+    logoStyle:'Team-Logo im Spiel', logoSide:'neben der Punktzahl', logoBg:'als Hintergrund mit Farbrand',
     sounds:'Signaltöne', voice:'Sprachansagen', startGame:'Spiel starten', startTour:'🏆 Turnier starten',
     presetName:'Name für den eigenen Modus:', delPreset:n => `Eigenen Modus „${n}“ entfernen?`,
     defaultTeams:['Rot','Blau','Grün','Gelb','Lila','Orange','Türkis','Pink'],
@@ -447,6 +458,7 @@ const I18N = {
     teamHint:'Voice command: “Point” + team name. Short, distinct names work best.',
     rules:'Rules', modePoints:'Target score', modeTime:'Timed (arcade)', target:'Points to win', twoLead:'Win by 2',
     sets:'Sets', minutes:'Game time (minutes)', savePreset:'☆ Save as custom mode', options:'Options', language:'Language',
+    logoStyle:'Team logo in game', logoSide:'next to the score', logoBg:'as background with colour frame',
     sounds:'Sound signals', voice:'Voice announcements', startGame:'Start game', startTour:'🏆 Start tournament',
     presetName:'Name for your custom mode:', delPreset:n => `Remove custom mode “${n}”?`,
     defaultTeams:['Red','Blue','Green','Yellow','Purple','Orange','Cyan','Pink'],
@@ -748,6 +760,7 @@ function renderSetup() {
   $('inDartStart').value = String(cfg.dartStart); $('inDouble').checked = cfg.doubleOut;
   $('inZiel').value = cfg.ziel; $('inZwei').checked = cfg.zwei; $('inSaetze').value = String(cfg.bestOf); $('inMin').value = cfg.minuten;
   $('inLang').value = cfg.lang; $('inSound').checked = cfg.sound; $('inVoice').checked = cfg.voice;
+  $('inLogoStyle').value = cfg.logoStyle || 'side';
   renderCmdHelp();
 }
 function renderCmdHelp() {
@@ -835,6 +848,7 @@ $('inLang').onchange = e => {
 };
 $('inSound').onchange = e => { cfg.sound = e.target.checked; saveAll(); if (cfg.sound) SND.point(); };
 $('inVoice').onchange = e => { cfg.voice = e.target.checked; saveAll(); };
+$('inLogoStyle').onchange = e => { cfg.logoStyle = e.target.value; saveAll(); };
 $('savePreset').onclick = () => {
   const name = (prompt(t('presetName')) || '').trim(); if (!name) return;
   const id = 'c' + now(); custom.push({ id, name:'☆ ' + name, ...rulesOf(cfg) }); cfg.preset = id; saveAll(); renderSetup();
@@ -1356,7 +1370,9 @@ function layoutTiles() {
   const rows = Math.ceil(n / cols);
   const el = $('tiles'); el.style.gridTemplateColumns = `repeat(${cols},1fr)`; el.style.gridTemplateRows = `repeat(${rows},1fr)`;
   const w = el.clientWidth / cols, h = el.clientHeight / rows;
-  el.style.setProperty('--fs', Math.max(48, Math.min(w * .55, h * .58)) + 'px');
+  // Mit Logo neben der Zahl braucht jede Karte mehr Breite → Zahl etwas kleiner
+  const mitLogo = game.teams.some(t => t.logo) && cfg.logoStyle !== 'bg';
+  el.style.setProperty('--fs', Math.max(48, Math.min(w * (mitLogo ? .36 : .55), h * .58)) + 'px');
 }
 let prevScore = null;
 $('serveSwap').onclick = () => { if (!game || !atStart()) return; game.firstServer = 1 - game.firstServer; game.rallyServer = 1 - game.rallyServer; renderGame(); saveAll(); };
@@ -1367,6 +1383,7 @@ function renderGame() {
   for (const i of game.order) {
     const tm = game.teams[i];
     const d = document.createElement('div'); d.className = 'tile'; d.dataset.i = i; d.style.setProperty('--c', tm.color);
+    if (tm.logo && cfg.logoStyle === 'bg') { d.classList.add('logobg'); d.style.setProperty('--logo', `url("${tm.logo}")`); }
     if (game.teams.length > 2 && game.punkte[i] === max && max > 0) d.classList.add('lead');
     const dots = game.bestOf > 1 ? `<div class="tsets">${Array.from({ length:need() }, (_, k) => `<i class="${k < game.saetze[i] ? 'won' : ''}"></i>`).join('')}</div>` : '';
     const badge = b && b.i === i ? (b.match ? t('matchBall') : t('setBall')) : (game.sieger && game.sieger.includes(i) ? '🏆' : '');
@@ -1386,7 +1403,7 @@ function renderGame() {
     const turnBadge = game.mode === 'darts' && game.darts.turn === i && !game.sieger ? t('turn') : '';
     const badgeTxt = badge || turnBadge;
     const plusBtns = game.mode === 'perioden' && game.werte && !DISPLAY ? `<div class="tplus"><button data-w="2">${t('plus2')}</button><button data-w="3">${t('plus3')}</button></div>` : '';
-    d.innerHTML = `<div class="tbadge ${badgeTxt ? 'show' : ''}" ${turnBadge && !badge ? 'style="animation:none;background:#fff"' : ''}>${badgeTxt}</div>${tm.logo ? `<img class="tlogo" src="${tm.logo}" alt="">` : ''}<div class="tname">${esc(tm.name)}</div><div class="tscore">${big}</div>${extra}${dots}${srv}${plusBtns}`;
+    d.innerHTML = `<div class="tbadge ${badgeTxt ? 'show' : ''}" ${turnBadge && !badge ? 'style="animation:none;background:#fff"' : ''}>${badgeTxt}</div><div class="tname">${esc(tm.name)}</div><div class="tmain"><div class="tscore">${big}</div>${tm.logo && cfg.logoStyle !== 'bg' ? `<img class="tlogo" src="${tm.logo}" alt="">` : ''}</div>${extra}${dots}${srv}${plusBtns}`;
     if (DISPLAY) { if (prevScore && prevScore[i] !== game.punkte[i]) setTimeout(() => flash(i), 0); el.appendChild(d); continue; }
     d.querySelectorAll('.tplus button').forEach(btn => btn.onclick = e => { e.stopPropagation(); audioOn(); point(i, Number(btn.dataset.w)); });
     if (game.mode === 'darts') {
